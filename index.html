@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="52 Days Without You - a cinematic heartbreak letter in one file.">
+<title>52 Days Without You</title>
+<style>
+
+:root{
+  --bg:#000000;
+  --bg2:#0a0303;
+  --crimson:#8b0000;
+  --crimson-deep:#3d0000;
+  --crimson-bright:#c41e3a;
+  --rose:#a91d1d;
+  --text:#e8d5d5;
+  --text-dim:#9c7878;
+  --text-faint:#5e4242;
+  --glow:#ff2d2d;
+  --paper:#1c0d0d;
+  --paper-edge:#2a1414;
+  --font-size:17px;
+  --serif:Georgia,'Times New Roman',serif;
+  --hand:'Snell Roundhand','Brush Script MT','Segoe Script','Lucida Handwriting',cursive;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+html,body{background:#000;color:var(--text);font-family:var(--serif);font-size:var(--font-size);line-height:1.75;overflow-x:hidden;-webkit-text-size-adjust:100%;}
+body{min-height:100vh;position:relative;background:radial-gradient(ellipse at 50% -10%,#1a0404 0%,#070000 55%,#000 100%);}
+img{max-width:100%;display:block;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+input,textarea{font-family:inherit;}
+::selection{background:rgba(196,30,58,.45);color:#fff;}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-track{background:#0a0000;}
+::-webkit-scrollbar-thumb{background:#3d0000;border-radius:8px;}
+::-webkit-scrollbar-thumb:hover{background:#5c0011;}
+
+#petalCanvas{position:fixed;inset:0;z-index:1;pointer-events:none;}
+.vignette{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.75) 100%);}
+.grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.05;background-image:radial-gradient(rgba(255,255,255,.4) 1px,transparent 1px);background-size:3px 3px;mix-blend-mode:overlay;}
+
+#loader{position:fixed;inset:0;z-index:9000;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .8s ease;}
+#loader .beatheart{width:46px;height:46px;position:relative;margin-bottom:26px;}
+#loader .beatheart::before,#loader .beatheart::after{content:'';position:absolute;width:26px;height:40px;background:linear-gradient(#c41e3a,#5c0011);border-radius:26px 26px 0 0;transform-origin:0 100%;left:13px;top:0;box-shadow:0 0 22px rgba(196,30,58,.7);}
+#loader .beatheart::before{transform:rotate(-45deg);}
+#loader .beatheart::after{transform:rotate(45deg);left:-13px;transform-origin:100% 100%;}
+#loader.beating .beatheart{animation:beat 1.1s ease-in-out infinite;}
+@keyframes beat{0%,100%{transform:scale(.82);}15%{transform:scale(1.05);}30%{transform:scale(.9);}45%{transform:scale(1);}}
+#loader p{color:var(--text-dim);letter-spacing:.32em;font-size:11px;text-transform:uppercase;animation:fadePulse 2s ease-in-out infinite;}
+@keyframes fadePulse{0%,100%{opacity:.35;}50%{opacity:.9;}}
+
+#opening{position:fixed;inset:0;z-index:8000;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;transition:opacity 1.4s ease,visibility 1.4s;}
+#opening .oseq{opacity:0;transform:translateY(14px);transition:opacity 1.8s ease,transform 1.8s ease;position:absolute;max-width:680px;}
+#opening .oseq.show{opacity:1;transform:none;}
+#opening .oseq.big{font-size:clamp(22px,6vw,40px);font-weight:400;letter-spacing:.04em;color:#f1d9d9;}
+#opening .oseq.big em{color:var(--crimson-bright);font-style:normal;text-shadow:0 0 24px rgba(196,30,58,.6);}
+#opening .oseq.mid{font-size:clamp(15px,3.6vw,19px);color:var(--text-dim);font-style:italic;letter-spacing:.05em;}
+#enterBtn{position:relative;margin-top:40px;padding:16px 38px;border:1px solid var(--crimson);color:#f3dada;background:linear-gradient(180deg,rgba(61,0,0,.5),rgba(20,0,0,.2));border-radius:50px;font-size:17px;letter-spacing:.06em;transition:all .6s ease;box-shadow:0 0 30px rgba(139,0,0,.4),inset 0 0 20px rgba(139,0,0,.2);overflow:hidden;}
+#enterBtn::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 120%,rgba(196,30,58,.5),transparent 60%);opacity:0;transition:opacity .6s;}
+#enterBtn:hover{transform:translateY(-2px);box-shadow:0 0 50px rgba(196,30,58,.7),inset 0 0 26px rgba(196,30,58,.3);color:#fff;}
+#enterBtn:hover::after{opacity:1;}
+#enterBtn.show{opacity:1;transform:none;}
+
+#app{opacity:0;visibility:hidden;transition:opacity 1.4s ease;position:relative;z-index:3;}
+#app.live{opacity:1;visibility:visible;}
+
+#topbar{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:linear-gradient(180deg,rgba(0,0,0,.92),rgba(0,0,0,.5) 80%,transparent);backdrop-filter:blur(6px);}
+.iconbtn{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#e8c9c9;border:1px solid rgba(139,0,0,.4);background:rgba(20,0,0,.4);transition:all .3s;font-size:18px;}
+.iconbtn:hover,.iconbtn:active{background:rgba(92,0,17,.6);box-shadow:0 0 18px rgba(196,30,58,.5);color:#fff;}
+#brand{font-family:var(--hand);font-size:20px;color:#e3b8b8;letter-spacing:.02em;text-shadow:0 0 14px rgba(139,0,0,.6);text-align:center;}
+#brand small{display:block;font-family:var(--serif);font-size:9px;letter-spacing:.35em;color:var(--text-faint);text-transform:uppercase;text-shadow:none;margin-top:-2px;}
+
+#drawer{position:fixed;top:0;left:0;bottom:0;width:280px;max-width:84vw;z-index:700;background:linear-gradient(160deg,#120404,#000 80%);border-right:1px solid rgba(139,0,0,.35);transform:translateX(-105%);transition:transform .5s cubic-bezier(.7,0,.2,1);padding:70px 0 30px;overflow-y:auto;box-shadow:6px 0 40px rgba(0,0,0,.6);}
+#drawer.open{transform:none;}
+#drawer .dtitle{font-family:var(--hand);font-size:24px;color:#e3b8b8;padding:0 24px 14px;border-bottom:1px solid rgba(139,0,0,.25);margin-bottom:10px;text-shadow:0 0 14px rgba(139,0,0,.5);}
+#drawer a{display:flex;align-items:center;gap:12px;padding:13px 24px;color:var(--text-dim);text-decoration:none;font-size:14.5px;letter-spacing:.03em;border-left:3px solid transparent;transition:all .25s;}
+#drawer a .num{font-size:11px;color:var(--text-faint);width:22px;}
+#drawer a:hover,#drawer a.active{color:#fff;background:rgba(92,0,17,.35);border-left-color:var(--crimson-bright);}
+#drawer a:hover .num{color:var(--crimson-bright);}
+#drawer .dfoot{padding:18px 24px;font-size:11px;color:var(--text-faint);letter-spacing:.05em;border-top:1px solid rgba(139,0,0,.2);margin-top:14px;}
+#scrim{position:fixed;inset:0;z-index:680;background:rgba(0,0,0,.6);opacity:0;visibility:hidden;transition:opacity .4s;}
+#scrim.show{opacity:1;visibility:visible;}
+
+section{position:relative;padding:84px 20px 60px;max-width:880px;margin:0 auto;z-index:3;}
+.sec-head{text-align:center;margin-bottom:34px;}
+.sec-tag{display:inline-block;font-size:10px;letter-spacing:.4em;color:var(--crimson-bright);text-transform:uppercase;margin-bottom:12px;opacity:.85;}
+.sec-title{font-family:var(--serif);font-size:clamp(26px,6vw,40px);font-weight:400;color:#f1d4d4;letter-spacing:.02em;line-height:1.25;text-shadow:0 0 26px rgba(139,0,0,.5);}
+.sec-title .accent{color:var(--crimson-bright);font-style:italic;}
+.sec-sub{margin-top:12px;color:var(--text-dim);font-style:italic;letter-spacing:.03em;font-size:15px;}
+.divider{width:80px;height:1px;margin:22px auto;background:linear-gradient(90deg,transparent,var(--crimson),transparent);position:relative;}
+.divider::after{content:'\2665';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--crimson-bright);background:#000;padding:0 10px;font-size:14px;text-shadow:0 0 12px rgba(196,30,58,.8);}
+
+#counter{padding-top:100px;text-align:center;}
+.counter-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:620px;margin:30px auto 10px;}
+.ccell{background:linear-gradient(180deg,rgba(40,0,0,.6),rgba(10,0,0,.4));border:1px solid rgba(139,0,0,.3);border-radius:14px;padding:16px 6px;position:relative;overflow:hidden;}
+.ccell::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(196,30,58,.25),transparent 70%);opacity:.7;}
+.cnum{position:relative;font-size:clamp(26px,7vw,42px);font-weight:400;color:#fff;letter-spacing:.02em;font-variant-numeric:tabular-nums;text-shadow:0 0 22px rgba(196,30,58,.7);}
+.clabel{position:relative;font-size:10px;letter-spacing:.28em;color:var(--text-faint);text-transform:uppercase;margin-top:6px;}
+.counter-since{color:var(--text-dim);font-size:13px;letter-spacing:.08em;margin-top:8px;}
+.counter-since b{color:var(--crimson-bright);font-weight:400;}
+
+.timeline-wrap{margin-top:40px;}
+.timeline-track{display:flex;gap:6px;overflow-x:auto;padding:18px 6px 24px;scroll-behavior:smooth;}
+.timeline-track::-webkit-scrollbar{height:5px;}
+.tl-day{flex:0 0 auto;width:44px;height:60px;border-radius:8px;background:rgba(30,0,0,.5);border:1px solid rgba(139,0,0,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .3s;position:relative;}
+.tl-day:hover{background:rgba(92,0,17,.6);transform:translateY(-3px);box-shadow:0 6px 18px rgba(196,30,58,.4);}
+.tl-day.today{background:linear-gradient(180deg,#5c0011,#2a0000);border-color:var(--crimson-bright);box-shadow:0 0 18px rgba(196,30,58,.7);}
+.tl-day .d-num{font-size:15px;color:#f1d4d4;font-weight:400;}
+.tl-day .d-dot{width:5px;height:5px;border-radius:50%;background:var(--crimson-bright);margin-top:5px;box-shadow:0 0 8px var(--crimson-bright);}
+.tl-day.today .d-dot{animation:tlpulse 1.4s ease-in-out infinite;}
+@keyframes tlpulse{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.8);opacity:.5;}}
+.tl-caption{text-align:center;color:var(--text-dim);font-size:13px;margin-top:4px;font-style:italic;}
+
+#cards .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;}
+.card{background:linear-gradient(165deg,rgba(30,4,4,.85),rgba(8,0,0,.7));border:1px solid rgba(139,0,0,.28);border-radius:14px;padding:24px 20px;position:relative;overflow:hidden;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .4s,box-shadow .4s,border-color .4s;}
+.card::before{content:'';position:absolute;top:-30px;right:-30px;width:80px;height:80px;background:radial-gradient(circle,rgba(196,30,58,.22),transparent 70%);}
+.card:hover{transform:translateY(-4px);border-color:rgba(196,30,58,.6);box-shadow:0 14px 34px rgba(0,0,0,.6),0 0 26px rgba(139,0,0,.3);}
+.card .c-day{font-size:10px;letter-spacing:.3em;color:var(--crimson-bright);text-transform:uppercase;}
+.card .c-text{color:#ecdcdc;font-size:15.5px;line-height:1.7;font-style:italic;margin-top:12px;flex:1;}
+.card .c-foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;}
+.card .c-heart{color:var(--crimson-bright);font-size:13px;}
+.card .c-fav{font-size:18px;color:var(--text-faint);transition:all .3s;}
+.card .c-fav.on{color:var(--crimson-bright);text-shadow:0 0 12px var(--crimson-bright);}
+
+#jealousy{background:radial-gradient(ellipse at 50% 30%,#3a0000 0%,#160000 45%,#000 90%);border-top:1px solid rgba(139,0,0,.3);border-bottom:1px solid rgba(139,0,0,.3);}
+.jroom{position:relative;padding:10px 0;overflow:hidden;}
+.broken-heart{position:relative;width:160px;height:140px;margin:10px auto 30px;}
+.broken-heart .h-left,.broken-heart .h-right{position:absolute;top:0;width:90px;height:130px;background:linear-gradient(160deg,#c41e3a,#5c0011);border-radius:90px 90px 0 0;box-shadow:0 0 40px rgba(196,30,58,.6);filter:drop-shadow(0 0 12px rgba(255,45,45,.4));}
+.broken-heart .h-left{left:0;transform:rotate(-45deg);transform-origin:0 100%;animation:bleft 4s ease-in-out infinite;}
+.broken-heart .h-right{right:0;transform:rotate(45deg);transform-origin:100% 100%;animation:bright 4s ease-in-out infinite;}
+@keyframes bleft{0%,100%{transform:rotate(-45deg) translate(0,0);}50%{transform:rotate(-48deg) translate(-10px,-4px);filter:drop-shadow(0 0 20px rgba(255,45,45,.7));}}
+@keyframes bright{0%,100%{transform:rotate(45deg) translate(0,0);}50%{transform:rotate(48deg) translate(10px,-4px);filter:drop-shadow(0 0 20px rgba(255,45,45,.7));}}
+.broken-heart .crack{position:absolute;left:50%;top:54%;width:4px;height:60px;transform:translate(-50%,-50%) rotate(8deg);background:linear-gradient(180deg,#000,transparent);box-shadow:0 0 12px #000;}
+.jpassage{max-width:680px;margin:0 auto;color:#e8cfcf;font-size:17px;line-height:2;text-align:center;font-style:italic;}
+.jpassage p{margin-bottom:18px;}
+.jpassage .jkey{color:var(--crimson-bright);font-style:normal;text-shadow:0 0 14px rgba(196,30,58,.5);}
+
+#letters .letter-toolbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:26px;}
+.ltool{padding:9px 16px;border:1px solid rgba(139,0,0,.4);border-radius:30px;font-size:13px;color:var(--text-dim);background:rgba(20,0,0,.3);transition:all .3s;}
+.ltool:hover{color:#fff;border-color:var(--crimson-bright);box-shadow:0 0 14px rgba(196,30,58,.4);}
+.letter-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;}
+.lcard{background:linear-gradient(160deg,#1a0707,#0a0000);border:1px solid rgba(139,0,0,.25);border-radius:10px;padding:20px 18px;cursor:pointer;transition:all .35s;position:relative;overflow:hidden;min-height:120px;}
+.lcard::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--crimson),transparent);transform:scaleX(0);transition:transform .4s;}
+.lcard:hover{transform:translateY(-3px);border-color:rgba(196,30,58,.5);box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 18px rgba(139,0,0,.25);}
+.lcard:hover::after{transform:scaleX(1);}
+.lcard .l-num{font-size:10px;letter-spacing:.3em;color:var(--crimson-bright);}
+.lcard .l-title{font-family:var(--hand);font-size:22px;color:#f0d0d0;margin:8px 0 6px;line-height:1.2;}
+.lcard .l-date{font-size:11px;color:var(--text-faint);letter-spacing:.06em;}
+.lcard .l-favmark{position:absolute;top:12px;right:14px;color:var(--crimson-bright);font-size:14px;opacity:0;transition:opacity .3s;}
+.lcard.faved .l-favmark{opacity:1;}
+
+#reader{position:fixed;inset:0;z-index:8500;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s;padding:16px;}
+#reader.open{opacity:1;visibility:visible;}
+.reader-card{width:100%;max-width:620px;max-height:90vh;overflow-y:auto;background:linear-gradient(175deg,#1c0d0d,#0e0404);border:1px solid rgba(139,0,0,.4);border-radius:18px;padding:34px 28px 28px;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.8),0 0 40px rgba(139,0,0,.25);transform:translateY(20px) scale(.97);transition:transform .6s cubic-bezier(.2,.8,.2,1);}
+#reader.open .reader-card{transform:none;}
+.reader-card::before{content:'';position:absolute;inset:8px;border:1px solid rgba(139,0,0,.25);border-radius:12px;pointer-events:none;}
+.reader-close{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(139,0,0,.4);color:#e8c9c9;font-size:18px;display:flex;align-items:center;justify-content:center;z-index:5;}
+.reader-close:hover{background:rgba(92,0,17,.6);color:#fff;}
+.reader-meta{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.2em;color:var(--text-faint);text-transform:uppercase;margin-bottom:6px;}
+.reader-title{font-family:var(--hand);font-size:clamp(28px,7vw,40px);color:#f3d4d4;line-height:1.2;text-align:center;margin:6px 0 4px;text-shadow:0 0 18px rgba(139,0,0,.5);}
+.reader-date{text-align:center;color:var(--crimson-bright);font-size:13px;letter-spacing:.1em;margin-bottom:22px;}
+.reader-body{font-family:var(--hand);font-size:clamp(19px,4.5vw,23px);line-height:1.9;color:#ecd6d6;letter-spacing:.01em;white-space:pre-wrap;text-align:left;padding:0 4px;}
+.reader-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:26px;padding-top:18px;border-top:1px solid rgba(139,0,0,.25);}
+.rbtn{padding:9px 16px;border:1px solid rgba(139,0,0,.4);border-radius:30px;font-size:12.5px;color:var(--text-dim);background:rgba(20,0,0,.4);transition:all .3s;display:flex;align-items:center;gap:6px;}
+.rbtn:hover{color:#fff;border-color:var(--crimson-bright);box-shadow:0 0 12px rgba(196,30,58,.4);}
+.rbtn.primary{background:linear-gradient(180deg,rgba(92,0,17,.6),rgba(40,0,0,.4));color:#fff;}
+.rbtn.on{color:var(--crimson-bright);border-color:var(--crimson-bright);}
+
+.mem-controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:22px;}
+.mem-add{padding:11px 22px;border:1px solid var(--crimson);border-radius:30px;color:#fff;background:linear-gradient(180deg,rgba(92,0,17,.6),rgba(30,0,0,.3));font-size:14px;letter-spacing:.04em;box-shadow:0 0 18px rgba(139,0,0,.35);}
+.mem-add:hover{box-shadow:0 0 26px rgba(196,30,58,.6);}
+.mem-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;}
+.mem-frame{background:linear-gradient(160deg,#1a0707,#080000);border:6px solid #1a0a0a;outline:1px solid rgba(139,0,0,.3);border-radius:6px;padding:8px;position:relative;transition:transform .4s;}
+.mem-frame:hover{transform:translateY(-4px) rotate(-.5deg);}
+.mem-frame img{width:100%;height:150px;object-fit:cover;border-radius:2px;background:#000;display:block;}
+.mem-frame .m-date{font-size:10px;letter-spacing:.18em;color:var(--crimson-bright);margin-top:8px;text-transform:uppercase;}
+.mem-frame .m-desc{font-size:13px;color:#e0c5c5;margin-top:4px;font-style:italic;line-height:1.5;}
+.mem-frame .m-actions{position:absolute;top:4px;right:4px;display:flex;gap:4px;opacity:0;transition:opacity .3s;}
+.mem-frame:hover .m-actions{opacity:1;}
+.m-mini{width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.7);border:1px solid rgba(139,0,0,.5);color:#e8c9c9;font-size:12px;display:flex;align-items:center;justify-content:center;}
+.m-mini:hover{background:rgba(92,0,17,.8);color:#fff;}
+.mem-empty{text-align:center;color:var(--text-faint);padding:40px 20px;font-style:italic;border:1px dashed rgba(139,0,0,.3);border-radius:12px;}
+
+.modal{position:fixed;inset:0;z-index:8600;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s;}
+.modal.open{opacity:1;visibility:visible;}
+.modal-card{width:100%;max-width:440px;background:linear-gradient(175deg,#1a0707,#080000);border:1px solid rgba(139,0,0,.4);border-radius:16px;padding:26px 22px;}
+.modal-card h3{font-family:var(--hand);font-size:26px;color:#f0d0d0;margin-bottom:16px;text-align:center;}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:11px;letter-spacing:.2em;color:var(--text-faint);text-transform:uppercase;margin-bottom:6px;}
+.field input,.field textarea{width:100%;background:rgba(0,0,0,.5);border:1px solid rgba(139,0,0,.4);border-radius:8px;padding:11px 13px;color:#f0d8d8;font-size:15px;}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--crimson-bright);box-shadow:0 0 12px rgba(196,30,58,.3);}
+.field textarea{resize:vertical;min-height:70px;}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:8px;}
+.mbtn{padding:10px 18px;border-radius:30px;font-size:13px;border:1px solid rgba(139,0,0,.4);color:var(--text-dim);transition:all .3s;}
+.mbtn:hover{color:#fff;}
+.mbtn.save{background:linear-gradient(180deg,rgba(92,0,17,.7),rgba(30,0,0,.4));color:#fff;border-color:var(--crimson);}
+
+#rainSection{padding:0;}
+#rainStage{position:relative;height:100vh;min-height:560px;overflow:hidden;background:linear-gradient(180deg,#05060a 0%,#0a0c12 50%,#000 100%);}
+#rainCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;}
+.rain-moon{position:absolute;top:14%;right:12%;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f4ead0,#c9bea0 60%,#8a7d62 100%);box-shadow:0 0 60px rgba(244,234,208,.4),0 0 120px rgba(244,234,208,.2);z-index:1;opacity:.85;}
+.rain-cloud{position:absolute;background:radial-gradient(ellipse,rgba(20,22,30,.9),transparent 70%);border-radius:50%;z-index:1;}
+.rain-quote{position:absolute;left:0;right:0;bottom:14%;text-align:center;z-index:3;padding:0 30px;}
+.rain-quote p{font-family:var(--hand);font-size:clamp(20px,5vw,30px);color:#e8d5d5;text-shadow:0 0 20px rgba(0,0,0,.9);opacity:0;transition:opacity 2s;letter-spacing:.02em;line-height:1.5;}
+.rain-quote p.show{opacity:.92;}
+.rain-controls{position:absolute;top:18px;left:0;right:0;z-index:4;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:0 16px;}
+.rain-controls .iconbtn{background:rgba(0,0,0,.55);}
+.rain-exit{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);z-index:4;padding:11px 26px;border:1px solid var(--crimson);border-radius:30px;color:#fff;background:rgba(20,0,0,.6);font-size:13px;letter-spacing:.06em;backdrop-filter:blur(4px);}
+.rain-exit:hover{box-shadow:0 0 22px rgba(196,30,58,.6);}
+
+#comeback{text-align:center;}
+.comeback-passage{max-width:680px;margin:0 auto;font-size:16.5px;line-height:2.2;color:#e8cfcf;font-style:italic;}
+.comeback-passage p{margin-bottom:16px;opacity:0;transform:translateY(14px);transition:all 1.1s ease;}
+.comeback-passage.in p{opacity:1;transform:none;}
+.comeback-passage.in p:nth-child(2){transition-delay:.2s;}
+.comeback-passage.in p:nth-child(3){transition-delay:.4s;}
+.comeback-passage.in p:nth-child(4){transition-delay:.6s;}
+.comeback-passage.in p:nth-child(5){transition-delay:.8s;}
+.comeback-passage.in p:nth-child(6){transition-delay:1s;}
+.comeback-passage.in p:nth-child(7){transition-delay:1.2s;}
+.comeback-passage.in p:nth-child(8){transition-delay:1.4s;}
+.comeback-passage.in p:nth-child(9){transition-delay:1.6s;}
+.last-letter-btn{margin-top:34px;padding:15px 36px;border:1px solid var(--crimson-bright);border-radius:50px;color:#fff;background:linear-gradient(180deg,rgba(92,0,17,.7),rgba(30,0,0,.4));font-size:16px;letter-spacing:.05em;box-shadow:0 0 30px rgba(196,30,58,.5),inset 0 0 20px rgba(139,0,0,.3);position:relative;overflow:hidden;}
+.last-letter-btn::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 120%,rgba(255,80,80,.5),transparent 60%);opacity:0;transition:opacity .6s;}
+.last-letter-btn:hover{transform:translateY(-2px);box-shadow:0 0 50px rgba(196,30,58,.8);}
+.last-letter-btn:hover::after{opacity:1;}
+
+#lastLetter{position:fixed;inset:0;z-index:8700;background:rgba(0,0,0,.95);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;visibility:hidden;transition:opacity 1s,visibility 1s;}
+#lastLetter.open{opacity:1;visibility:visible;}
+.last-card{width:100%;max-width:600px;max-height:88vh;overflow-y:auto;background:linear-gradient(175deg,#1c0d0d,#0a0303);border:1px solid rgba(139,0,0,.45);border-radius:18px;padding:38px 30px;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.8),0 0 50px rgba(139,0,0,.3);transform:translateY(24px);transition:transform 1.1s cubic-bezier(.2,.8,.2,1);}
+#lastLetter.open .last-card{transform:none;}
+.last-card::before{content:'';position:absolute;inset:8px;border:1px solid rgba(139,0,0,.25);border-radius:12px;pointer-events:none;}
+.last-title{font-family:var(--hand);font-size:clamp(30px,8vw,44px);color:#f3d4d4;text-align:center;line-height:1.2;text-shadow:0 0 22px rgba(139,0,0,.6);}
+.last-body{font-family:var(--hand);font-size:clamp(19px,4.6vw,23px);line-height:2;color:#ecd6d6;white-space:pre-wrap;margin-top:20px;}
+.last-close{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(139,0,0,.4);color:#e8c9c9;font-size:20px;display:flex;align-items:center;justify-content:center;z-index:5;}
+.last-close:hover{background:rgba(92,0,17,.6);color:#fff;}
+
+.quote-box{max-width:640px;margin:0 auto;background:linear-gradient(165deg,rgba(30,6,6,.85),rgba(8,0,0,.7));border:1px solid rgba(139,0,0,.3);border-radius:16px;padding:34px 26px;text-align:center;position:relative;overflow:hidden;}
+.quote-box::before{content:'\201C';position:absolute;top:-10px;left:14px;font-size:90px;color:rgba(196,30,58,.18);font-family:Georgia,serif;line-height:1;}
+#quoteText{font-family:var(--hand);font-size:clamp(22px,5.5vw,30px);line-height:1.6;color:#f0d4d4;text-shadow:0 0 16px rgba(139,0,0,.4);}
+#quoteIdx{font-size:11px;letter-spacing:.2em;color:var(--text-faint);margin-top:16px;text-transform:uppercase;}
+.quote-actions{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap;}
+.quote-list{margin-top:30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;}
+.qitem{background:rgba(20,0,0,.4);border:1px solid rgba(139,0,0,.2);border-radius:10px;padding:16px 16px;font-size:14px;color:#dccaca;font-style:italic;line-height:1.6;position:relative;transition:all .3s;}
+.qitem:hover{border-color:rgba(196,30,58,.5);box-shadow:0 6px 18px rgba(0,0,0,.4);}
+.qitem .q-tools{position:absolute;top:6px;right:8px;display:flex;gap:6px;opacity:0;transition:opacity .3s;}
+.qitem:hover .q-tools{opacity:1;}
+.qitem .q-tools button{font-size:13px;color:var(--text-faint);}
+.qitem .q-tools button:hover{color:var(--crimson-bright);}
+.qitem .q-tools button.fav.on{color:var(--crimson-bright);}
+
+.diary-wrap{display:grid;grid-template-columns:1fr;gap:18px;}
+.diary-search{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:8px;}
+.diary-search input{flex:1;min-width:200px;max-width:340px;background:rgba(0,0,0,.5);border:1px solid rgba(139,0,0,.4);border-radius:30px;padding:11px 18px;color:#f0d8d8;font-size:14px;}
+.diary-search input:focus{outline:none;border-color:var(--crimson-bright);box-shadow:0 0 12px rgba(196,30,58,.3);}
+.diary-list{display:flex;flex-direction:column;gap:14px;}
+.dentry{background:linear-gradient(160deg,#1a0707,#080000);border:1px solid rgba(139,0,0,.25);border-left:3px solid var(--crimson);border-radius:10px;padding:18px 20px;position:relative;transition:all .3s;}
+.dentry:hover{border-left-color:var(--crimson-bright);box-shadow:0 6px 20px rgba(0,0,0,.4);}
+.dentry .d-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px;}
+.dentry .d-title{font-size:16px;color:#f0d0d0;font-weight:400;word-break:break-word;}
+.dentry .d-date{font-size:11px;color:var(--text-faint);letter-spacing:.1em;white-space:nowrap;}
+.dentry .d-text{color:#dccaca;font-size:14.5px;line-height:1.7;white-space:pre-wrap;}
+.dentry .d-tools{position:absolute;top:14px;right:16px;display:flex;gap:8px;opacity:0;transition:opacity .3s;}
+.dentry:hover .d-tools{opacity:1;}
+.dentry .d-tools button{font-size:13px;color:var(--text-faint);}
+.dentry .d-tools button:hover{color:var(--crimson-bright);}
+
+#secret{text-align:center;}
+.secret-locked{max-width:440px;margin:0 auto;background:linear-gradient(165deg,rgba(30,4,4,.85),rgba(8,0,0,.7));border:1px solid rgba(139,0,0,.4);border-radius:16px;padding:34px 26px;}
+.secret-locked .lock-icon{font-size:42px;color:var(--crimson-bright);text-shadow:0 0 22px rgba(196,30,58,.6);margin-bottom:12px;}
+.secret-locked p{color:var(--text-dim);font-style:italic;margin-bottom:20px;font-size:14.5px;}
+.secret-locked input{width:100%;background:rgba(0,0,0,.6);border:1px solid rgba(139,0,0,.5);border-radius:30px;padding:12px 20px;color:#f0d8d8;font-size:15px;text-align:center;letter-spacing:.1em;}
+.secret-locked input:focus{outline:none;border-color:var(--crimson-bright);box-shadow:0 0 14px rgba(196,30,58,.4);}
+.secret-locked button{margin-top:16px;padding:11px 30px;border:1px solid var(--crimson);border-radius:30px;color:#fff;background:linear-gradient(180deg,rgba(92,0,17,.6),rgba(30,0,0,.3));font-size:14px;letter-spacing:.05em;}
+.secret-locked button:hover{box-shadow:0 0 22px rgba(196,30,58,.6);}
+.secret-err{color:var(--crimson-bright);font-size:13px;margin-top:10px;min-height:18px;}
+.secret-reveal{display:none;max-width:620px;margin:0 auto;background:linear-gradient(175deg,#1c0d0d,#0a0303);border:1px solid rgba(139,0,0,.45);border-radius:18px;padding:36px 28px;position:relative;}
+.secret-reveal.show{display:block;animation:secretIn 1.4s ease;}
+@keyframes secretIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:none;}}
+.secret-reveal h3{font-family:var(--hand);font-size:30px;color:#f3d4d4;text-align:center;margin-bottom:8px;text-shadow:0 0 18px rgba(139,0,0,.5);}
+.secret-reveal .s-sub{text-align:center;color:var(--crimson-bright);font-size:12px;letter-spacing:.2em;margin-bottom:22px;text-transform:uppercase;}
+.secret-reveal .s-body{font-family:var(--hand);font-size:21px;line-height:1.95;color:#ecd6d6;white-space:pre-wrap;}
+.secret-reset{margin-top:20px;font-size:12px;color:var(--text-faint);text-decoration:underline;cursor:pointer;}
+
+#final{text-align:center;padding-bottom:120px;}
+.final-heart{width:120px;height:108px;position:relative;margin:0 auto 30px;}
+.final-heart .fh-l,.final-heart .fh-r{position:absolute;width:70px;height:100px;background:linear-gradient(160deg,#c41e3a,#5c0011);border-radius:70px 70px 0 0;box-shadow:0 0 50px rgba(196,30,58,.7);}
+.final-heart .fh-l{left:12px;transform:rotate(-45deg);transform-origin:0 100%;animation:fbeat 2.4s ease-in-out infinite;}
+.final-heart .fh-r{right:12px;transform:rotate(45deg);transform-origin:100% 100%;animation:fbeat 2.4s ease-in-out infinite;}
+@keyframes fbeat{0%,100%{filter:drop-shadow(0 0 14px rgba(196,30,58,.5));}50%{filter:drop-shadow(0 0 40px rgba(255,45,45,.9));}}
+.final-passage{max-width:660px;margin:0 auto;font-size:16px;line-height:2.1;color:#e8cfcf;font-style:italic;}
+.final-passage p{margin-bottom:14px;}
+.final-stamp{margin-top:34px;font-family:var(--hand);font-size:clamp(24px,6vw,34px);color:#f3d4d4;line-height:1.4;text-shadow:0 0 24px rgba(139,0,0,.6);}
+.final-stamp small{display:block;font-family:var(--serif);font-size:14px;color:var(--text-dim);font-style:italic;margin-top:8px;letter-spacing:.04em;}
+
+#player{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:600;display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,rgba(20,0,0,.92),rgba(8,0,0,.95));border:1px solid rgba(139,0,0,.4);border-radius:50px;padding:8px 16px;backdrop-filter:blur(8px);box-shadow:0 8px 30px rgba(0,0,0,.7),0 0 18px rgba(139,0,0,.2);max-width:94vw;}
+#player .pbtn{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#e8c9c9;border:1px solid rgba(139,0,0,.4);background:rgba(20,0,0,.4);font-size:15px;transition:all .3s;}
+#player .pbtn:hover,#player .pbtn.on{background:rgba(92,0,17,.7);color:#fff;box-shadow:0 0 14px rgba(196,30,58,.5);}
+#player .vol-wrap{display:flex;align-items:center;gap:6px;}
+#player .vol{width:70px;height:3px;-webkit-appearance:none;appearance:none;background:rgba(139,0,0,.4);border-radius:3px;outline:none;}
+#player .vol::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--crimson-bright);box-shadow:0 0 8px var(--crimson-bright);cursor:pointer;}
+#player .vol::-moz-range-thumb{width:13px;height:13px;border:none;border-radius:50%;background:var(--crimson-bright);cursor:pointer;}
+#player .p-label{font-size:11px;color:var(--text-faint);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;}
+@media(max-width:520px){#player .p-label{display:none;}#player .vol{width:54px;}}
+
+#sheet{position:fixed;right:-320px;top:0;bottom:0;width:300px;max-width:86vw;z-index:720;background:linear-gradient(160deg,#120404,#000 85%);border-left:1px solid rgba(139,0,0,.35);transition:right .45s cubic-bezier(.7,0,.2,1);padding:70px 22px 30px;overflow-y:auto;box-shadow:-6px 0 40px rgba(0,0,0,.6);}
+#sheet.open{right:0;}
+#sheet h4{font-family:var(--hand);font-size:24px;color:#e3b8b8;margin-bottom:18px;text-shadow:0 0 14px rgba(139,0,0,.5);}
+#sheet .sheet-close{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(139,0,0,.4);color:#e8c9c9;font-size:18px;display:flex;align-items:center;justify-content:center;}
+.set-row{margin-bottom:22px;}
+.set-row label{display:block;font-size:11px;letter-spacing:.18em;color:var(--text-faint);text-transform:uppercase;margin-bottom:8px;}
+.set-row .rng{width:100%;-webkit-appearance:none;height:4px;background:rgba(139,0,0,.4);border-radius:4px;outline:none;}
+.set-row .rng::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--crimson-bright);box-shadow:0 0 10px var(--crimson-bright);cursor:pointer;}
+.toggle{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(139,0,0,.15);}
+.toggle span{font-size:14px;color:#e0c5c5;}
+.switch{width:42px;height:22px;border-radius:20px;background:rgba(60,0,0,.6);border:1px solid rgba(139,0,0,.4);position:relative;cursor:pointer;transition:background .3s;}
+.switch::after{content:'';position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#888;transition:all .3s;}
+.switch.on{background:rgba(196,30,58,.6);}
+.switch.on::after{left:22px;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.6);}
+.set-fsz-val{color:var(--crimson-bright);font-size:13px;margin-top:4px;}
+.danger{margin-top:24px;padding:10px 16px;border:1px solid rgba(139,0,0,.5);border-radius:30px;color:#e8a0a0;font-size:12px;width:100%;background:rgba(40,0,0,.4);}
+.danger:hover{background:rgba(92,0,17,.6);color:#fff;}
+
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);z-index:9500;background:rgba(20,0,0,.95);border:1px solid var(--crimson-bright);color:#f0d8d8;padding:11px 22px;border-radius:30px;font-size:13px;letter-spacing:.04em;opacity:0;visibility:hidden;transition:all .4s;box-shadow:0 8px 26px rgba(0,0,0,.6),0 0 18px rgba(196,30,58,.4);max-width:90vw;text-align:center;}
+#toast.show{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0);}
+
+#favsPanel{position:fixed;inset:0;z-index:8400;background:rgba(0,0,0,.92);padding:60px 16px 30px;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s;overflow-y:auto;}
+#favsPanel.open{opacity:1;visibility:visible;}
+.favs-head{max-width:680px;margin:0 auto 20px;display:flex;justify-content:space-between;align-items:center;}
+.favs-head h3{font-family:var(--hand);font-size:28px;color:#f0d0d0;}
+.favs-list{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:10px;}
+.favs-item{background:rgba(20,0,0,.5);border:1px solid rgba(139,0,0,.25);border-radius:10px;padding:14px 16px;font-size:14px;color:#dccaca;font-style:italic;line-height:1.6;cursor:pointer;transition:all .3s;}
+.favs-item:hover{border-color:var(--crimson-bright);box-shadow:0 0 14px rgba(196,30,58,.3);}
+.favs-empty{text-align:center;color:var(--text-faint);font-style:italic;padding:40px;}
+
+@media(max-width:560px){
+  .counter-grid{grid-template-columns:repeat(2,1fr);}
+  section{padding:74px 16px 50px;}
+  .reader-card{padding:26px 18px;}
+  .last-card{padding:30px 20px;}
+}
+.fade-in{opacity:0;transform:translateY(22px);transition:opacity 1s ease,transform 1s ease;}
+.fade-in.in{opacity:1;transform:none;}
+
+</style>
+</head>
+<body>
+<script>window.__APP_DATA__ = {"cards": ["Today I caught myself reaching for my phone to tell you something. Then I remembered.", "Your silence has a sound. It is the loudest thing I have ever heard.", "I keep replaying the last normal conversation we had. I did not know it was the last.", "There is a version of me that only existed when you were around. I miss him too.", "Jealousy is not anger. It is grief wearing the mask of fire.", "I imagine someone else making you laugh, and the room I am in stops having air.", "Every notification I open hoping it is you. Every notification that is not you.", "I learned that missing someone is not an event. It is a weather.", "Some nights I almost text you. Then I put the phone down and hate myself politely.", "I miss the way you said my name like it was a safe place.", "The hardest part is not the distance. It is not knowing if there is still a road back.", "I am jealous of the mornings that get to see you before I do.", "I wonder if you think of me at all, or if I have become a quiet background.", "There is a chair in my room that still feels like it is waiting for you.", "I miss the small fights more than the big peace. At least the small fights meant we still cared.", "Fifty-two days. The number sounds small. The weight does not.", "I am afraid that if I stop missing you, it will mean I have given up. So I keep missing you.", "I rehearse apologies in the shower. The water never agrees to deliver them.", "Some songs are ruined now. They belong to you, and you are not here to claim them.", "I miss your typing indicator more than I miss most people's full sentences.", "I imagine you happy without me, and I am both relieved and destroyed.", "The calendar is cruel. It moves forward without asking if I am ready.", "I keep almost-forgiving myself, then remembering what I did.", "Missing you has its own grammar. Present tense. Always present.", "I am jealous of your future. I am not in it the way I thought I would be.", "I wrote you a letter today. Then I deleted it. Then I wrote it again.", "There is a difference between being alone and being lonely. I now know both.", "I miss the version of us that did not know this version of us was coming.", "Some apologies are too late to fix anything and too heavy to stay unsaid.", "I am not waiting for you to come back. I am waiting to find out if I should.", "I have memorized the exact shape of your silence. It is not the same as quiet.", "Jealousy is just love that has been told to stand outside.", "I miss the way you got quiet before you laughed. The prelude to your happiness.", "I wonder which day I will stop counting. I am a little afraid of that day.", "Every sunrise feels like a small betrayal. The world keeps going.", "I miss you the way cold misses a hand. Not as a want. As a condition.", "I have stopped telling people about you. The telling made it heavier.", "I imagine the conversation where we are okay again. I have imagined it a thousand ways.", "There is a drawer of things I almost sent you. It is getting full.", "I miss you on the good days too. Maybe especially on the good days.", "I am learning that some doors close softly and still lock from the other side.", "I do not want you to feel guilty. I only want you to know I still care.", "Fifty-two days of trying to be the kind of person you would want to come back to.", "I miss the ease. The lightness. The not-having-to-explain-anything.", "Jealousy tells me stories about you that are probably not true. I listen anyway.", "I am half a person trying to write a full letter. Please forgive the handwriting.", "Some days I am fine. Some days fine is just a word I say out loud.", "I miss you the way a sentence misses its period. Incomplete. Held.", "I hope you are sleeping well. I hope someone is making sure of it. I hope it is not no one.", "Fifty-two days. And still, the first person I want to tell when something good happens is you.", "I am not asking for everything back. I am asking for a chance to earn a smaller version.", "If you ever come back, I will not ask where you were. I will only be glad you are here."], "letters": [["The Day the Sound Changed", "Today, at 3:30, something left the room without using the door. I did not understand it then. I understand it now. I am writing this not to fix anything, only so the day does not pass unwitnessed. If silence ever asks, I want it to know I was paying attention."], ["The First Morning", "I woke up and reached for my phone the way I always do, and then I did not. The morning was ordinary in every way except the one that mattered. I made coffee. It tasted like a question I could not answer. I am learning that loss begins not with a bang but with a small, polite absence."], ["What I Would Have Said", "If I could rewind those last minutes, I know exactly what I would say, and I know it would not be enough. That is the cruelty of hindsight. It is perfectly clear and perfectly useless. So I say it here, to a page, and I let the page hold what the moment would not."], ["The Shape of Your Silence", "Your silence has a shape. It is not empty. It is the shape of a door held very still, neither opening nor closing. I have spent today learning its edges. I do not like them, but I respect them, because they are yours."], ["Jealousy, the Quiet Guest", "Jealousy came to sit with me today and I did not invite it. It told me stories about you that are probably not true, and I listened because the alternative was a quieter kind of pain. I am not proud of this. I am only honest. Love, I have learned, brings its own shadows."], ["The Songs That Belong to You", "There are songs I cannot play anymore because you are inside them, and you are not here to be played. I tried one today and had to stop halfway. Music is cruel that way. It remembers what the mind tries to file away."], ["Almost Texting You", "Today I typed a message to you and then deleted it, and then typed it again, and then deleted it again. This happened four times. The fifth time I closed the phone and went for a walk. The walk did not help. But it was kinder than sending something you did not ask for."], ["The Chair That Waits", "There is a chair in my room that has started to feel like it is waiting for you. I know this is foolish. Chairs do not wait. But the room has rearranged itself around your absence, and I have stopped arguing with it."], ["What I Miss Most", "People keep asking what I miss most, as if grief were a ranking. I miss the small things. The way you paused before you laughed. The way you said my name. The way a Tuesday could feel like a holiday. I miss the ordinary. The ordinary was the miracle."], ["The Apology I Owe Myself", "Today I tried to forgive myself a little, and it did not take. I will try again tomorrow. I have learned that self-forgiveness is not a decision but a weather, and weathers change slowly. I am patient with myself the way I wish to be patient with you."], ["Imagining You Happy", "I imagined you happy today, with people who are not me, and I was both relieved and quietly ruined. Relieved because you deserve happiness more than anyone I know. Ruined because I am not the one making it. I am learning to hold both feelings at once. They do not fit easily."], ["The Phone That Checks for You", "I have stopped checking my phone for your messages. The phone, however, has not stopped checking for you. It lights up for other people, other names, other small emergencies, and each time a small part of me leans forward. I am tired of leaning forward."], ["On Almost", "There is a country called Almost, and I have lived there for many days now. Its borders are the things I almost said, the calls I almost made, the door I almost knocked on. It is a kind country. It is also a trap. I am trying to learn the difference."], ["The Calendar's Cruelty", "The calendar moved forward today without asking if I was ready. I resent it for that. Time should be polite. Time should knock. Instead it simply walks through the room as if nothing has changed, and I sit here pretending to agree."], ["Missing You Is a Weather", "I have stopped thinking of missing you as something I do. It is something the hours do to me. Some hours are gentle. Some hours are storms. Today was a long, grey drizzle. I carried an umbrella made of small tasks. It kept me dry. It did not keep me warm."], ["The Drawer of Unsent Things", "I have a drawer now, in my head, full of things I almost sent you. A song. A photograph. A sentence that felt important at 2 a.m. The drawer is getting heavy. I do not want to throw anything away. I also do not want to keep adding to it."], ["What I Would Say If You Asked", "If you ever asked me how I am, I do not know what I would say. The honest answer is too long. The polite answer is a lie. I think I would say, I am here, and I am trying, and I miss you, and leave it at that. Some truths are best served small."], ["The Mornings I Do Not Have", "I am jealous of the mornings that get to see you. They arrive at your window without earning it. They watch you wake. They do not know how lucky they are. I would trade a year of my afternoons for one of those mornings."], ["On Rehearsing Apologies", "I rehearse apologies in the shower now. The water is a good audience. It never interrupts, never judges, never asks follow-up questions. The trouble is that it also never delivers them. I am clean and sorry and still unheard."], ["The Good Days Are Worse", "People assume the bad days are the hardest. They are not. The good days are worse. On a good day, something funny happens and I reach for my phone to tell you, and then I remember, and the good day becomes a small, private funeral."], ["Half a Person", "I am half a person trying to write a whole letter. Please forgive the handwriting. Please forgive the gaps. I am doing what I can with the parts of me that still work. The other parts are with you, wherever you are."], ["The Conversations I Keep Having Alone", "I keep having conversations with you in my head. They go well. We are kind to each other. We laugh at the old things. Then I open my eyes and the room is empty and the conversation was never real. I do not know if this is comforting or cruel. It is both."], ["Jealousy Is Love Outside", "I have decided jealousy is just love that has been told to stand outside. It presses its face to the glass. It watches the warm room. It does not bang on the door. It only waits, and waits, and slowly forgets it is cold."], ["What I Hope For You", "I hope the days are gentle with you. I hope someone makes you laugh without trying. I hope your coffee is the right temperature. I hope the news is good. None of these hopes include me, and I am trying to be glad about that. Some days I succeed."], ["The Version of Me Around You", "There is a version of me that only existed when you were near. He was lighter. He was kinder to himself. He did not have to try so hard to be fine. I miss him the way I miss you, which is to say, constantly and without permission."], ["On Not Giving Up", "I am afraid that if I stop missing you, it will mean I have given up. So I keep missing you, like a duty, like a prayer. I know this is probably foolish. I also know I am not ready to stop. When I am, I hope I notice. I hope I am gentle with myself about it."], ["The Door That Closes Softly", "Some doors close so softly you do not notice until you try to walk back through. Ours closed softly. I did not hear it. I am standing at it now, hand raised, not quite knocking. I may never knock. I am not ready to lower my hand."], ["I Miss the Ease", "I miss the ease most. The not-having-to-explain. The shorthand. The way a look was a whole sentence. Now every feeling needs a paragraph, and the paragraphs need footnotes, and the footnotes apologize. I am tired of footnotes."], ["On Your Typing Indicator", "I miss your typing indicator more than I miss most people's full sentences. Those three dots were a small, dancing promise. They meant you were about to arrive. Now they never arrive, and I keep watching the empty space where they used to dance."], ["The Apology That Is Too Late", "Some apologies are too late to fix anything and too heavy to stay unsaid. Mine is one of those. I will not deliver it to you, because you did not ask for it. I will leave it here, on this page, where it can do no harm and maybe, slowly, less weight."], ["What Tomorrow Might Bring", "I am waiting without knowing what tomorrow brings. This is the hardest kind of waiting. Not for a thing. For an answer about whether there is a thing. I try to make peace with the not-knowing. Some hours I almost succeed."], ["The Number Fifty-Two", "Fifty-two sounds like a small number. It is not. Fifty-two is a season. Fifty-two is a small library of unsent things. Fifty-two is enough time to learn I cannot do this forever, and not enough time to learn how to stop."], ["If You Ever Come Back", "If you ever come back, I will not ask where you were. I will not ask who held you. I will not keep score. I will only be glad you are here, and I will try, very hard, to be the kind of person worth coming back to. That is all I can promise."], ["The Small Door", "I do not want everything back. I want a small door. A crack. A chance to earn a smaller, quieter version of what we had. I am not asking for the whole house. I am asking for a key, and the patience to use it slowly."], ["On Being Fine", "Some days I am fine. Some days fine is just a word I say out loud so people stop asking. I have become very good at the word. I am less good at the thing the word is supposed to point at. I am working on it. Please do not worry."], ["The Sunrises That Betray Me", "Every sunrise feels like a small betrayal. The world keeps going. The birds keep singing. The light keeps arriving, cheerful and uninvited. I want to tell the morning that someone is missing, and the morning does not care. I am slowly learning to forgive it for that."], ["I Miss You in Bright Afternoons", "I do not miss you only at night. I miss you in the bright, ordinary afternoons. The ones where nothing happens. The ones where a Tuesday is just a Tuesday. Those are the worst, because they are supposed to be safe, and they are not."], ["The Future I Am Not In", "I am jealous of your future. I am not in it the way I thought I would be. I had imagined a small, comfortable place in it, like a chair in the corner. The chair is gone. Someone else may sit in it. I am trying to wish them well. It is slow work."], ["On Learning the Shape of Silence", "I have learned the exact shape of your silence. It is not the same as quiet. Quiet is restful. Your silence is a held breath. I do not know if it will exhale. I am learning to live inside the held breath. It is possible. It is not comfortable."], ["What I Tell People About You", "I have stopped telling people about you. The telling made it heavier. They were kind. They meant well. But every time I explained, I had to feel it again, and feeling it again was the price of being understood. I have decided to pay that price less often."], ["The Thousand Conversations", "I have imagined the conversation where we are okay again a thousand ways. In some, you cry. In some, I cry. In some, we laugh about it. In all of them, we are kind. I do not know which version, if any, is real. I keep them all, like a small library."], ["On Almost-Forgiving Myself", "I keep almost-forgiving myself. The almost is the heaviest part. Forgiveness, I am learning, is not a moment. It is a long hallway with many doors, and I open one at a time, and some of them are locked from the inside. I am patient with the locks."], ["The Good News I Cannot Share", "Something good happened today, and the first person I wanted to tell was you. That has not changed in fifty-two days. I do not think it will change. I told someone else instead. They were happy for me. It was not the same."], ["Jealousy Tells Me Stories", "Jealousy tells me stories about you. I have stopped believing them. I have not stopped hearing them. They come at night, mostly, and they are very convincing. I have learned to nod politely and not invite them in for tea. They still stand at the gate."], ["The Handwriting of Grief", "Grief has a handwriting. It is slow. It loops where it should not. It smudges. I am writing in it now. I do not want to learn a different handwriting. This one is true, even when it is ugly. Especially when it is ugly."], ["On Hoping Without Pressure", "I hope, but I try to hope quietly. I do not want my hope to become a weight on you. You did not ask for it. So I keep it in a small room of my chest, and I visit it, and I do not let it out where it could bother anyone. This is the discipline of loving someone who is gone."], ["The Night I Almost Called", "Last night I almost called you. My thumb hovered over your name for a long time. Then I put the phone down and watched the ceiling instead. The ceiling had nothing to say. Neither did I, really. I just wanted to hear your voicemail. I did not call. I am glad, and I am not."], ["On the People Who Stay", "People have been kind. They have stayed. They have not understood, but they have stayed, and staying is its own form of love. I am grateful for them. I am also aware that none of them is you, and that no amount of staying by others can fill the specific shape of your absence."], ["What I Have Learned", "I have learned things in these days. I have learned that love does not bargain. I have learned that missing someone is a climate, not an event. I have learned that I am stronger than I thought and weaker than I pretended. I have learned that I would still choose you, knowing the cost."], ["The Letter I Will Not Send", "This is a letter I will not send. You did not ask for it. Sending it would be a kind of trespass. So it lives here, in this small quiet place, where it can be honest without being a burden. Maybe that is what letters are for. Not always to reach someone. Sometimes just to exist."], ["If You Are Reading This", "If you are ever reading this, I want you to know I am not angry. I am not waiting with a stopwatch. I am not keeping score. I am only here, the same person, a little quieter, a little more careful, still hoping, gently, that the door is not locked forever."], ["One Heart That Still Remembers", "Fifty-two days. One heart that still remembers. Not perfectly. Not without smudges. But honestly. If remembering is all I am allowed to do right now, I will do it well. And if, someday, more is allowed, I will be here. Quietly. Gladly. Yours, in whatever way still makes sense."]], "quotes": ["Some distances are measured in kilometres, others in silence.", "Fifty-two days later, your absence still knows how to find me.", "I don't miss the conversations alone. I miss how everything felt when we were okay.", "Sometimes the heart keeps waiting even when the mind has accepted the silence.", "Missing you is not something I do. It is something the hours do to me.", "Jealousy is love standing outside a window in the rain.", "The cruelest thing about time is that it heals some wounds and reopens others.", "I keep your silence folded neatly, the way other people keep letters.", "There is a country called Almost, and I have lived there for fifty-two days.", "Every morning I wake up and remember twice. Once that you are gone. Once that I am still here.", "I miss you the way a sentence misses the word that would make it make sense.", "Some people leave a room. You left a season.", "I have stopped checking my phone. The phone has not stopped checking for you.", "The heart does not forget. It only learns to be quieter about it.", "I imagine your laughter in rooms I have never been in, and it follows me home.", "Fifty-two days is not a long time. It is exactly long enough to learn I cannot do this forever.", "There is a difference between being okay and being good at seeming okay.", "I miss the version of me that did not have to try so hard to be fine.", "Your name is a small key that opens a very large door.", "I do not miss you only at night. I miss you in the bright, ordinary afternoons.", "Jealousy is the price love pays for having an imagination.", "I keep almost-forgiving myself. The almost is the heaviest part.", "Some silences are empty. Yours is full of everything we did not say.", "I have a drawer of unsent things. It is heavier than it sounds.", "Missing you has a sound. It is the sound of a phone not ringing.", "I hope the days are gentle with you. They have not been gentle with me.", "There is a kind of loneliness that only exists when you have known the opposite.", "I do not want you back out of weakness. I want you back out of memory.", "Fifty-two days of rehearsing the first thing I would say to you.", "The hardest apology is the one you never get to deliver.", "I miss the small things. The small things were the big things in disguise.", "Jealousy tells me stories. I have stopped believing them. I have not stopped hearing them.", "Some doors close so softly you do not notice until you try to walk back through.", "I am jealous of every morning that gets to start without this weight.", "I miss you like cold misses a hand. Not as a want. As a condition.", "The calendar moves forward without asking if I am ready.", "I imagine you happy and I am both relieved and quietly ruined.", "Missing you is a weather, not an event.", "I have learned the exact shape of your silence. It is not the same as quiet.", "Some songs are yours now. I cannot listen to them. I cannot delete them.", "I am half a person trying to write a whole letter.", "There is a chair in my room that still waits for you.", "I miss the ease. The lightness. The not-having-to-explain.", "Fifty-two days of trying to become someone you would want to come back to.", "I do not want everything back. I want a chance to earn a smaller version.", "Jealousy is grief wearing the mask of fire.", "I miss your typing indicator more than most people's full sentences.", "The number fifty-two sounds small. The weight does not.", "I am afraid of the day I stop counting. So I keep counting.", "Every sunrise feels like a small betrayal. The world keeps going.", "I have stopped telling people about you. The telling made it heavier.", "There is a version of me that only existed around you. I miss him too.", "Missing you is present tense. Always present.", "I rehearse apologies in the shower. The water never agrees to deliver them.", "Some apologies are too late to fix anything and too heavy to stay unsaid.", "I am jealous of your future. I am not in it the way I thought I would be.", "I miss the way you said my name like it was a safe place.", "The hardest part is not the distance. It is not knowing if there is a road back.", "I wonder if you think of me at all, or if I have become a quiet background.", "I keep almost texting you. Then I put the phone down and hate myself politely.", "Missing someone is not an event. It is a climate.", "I miss the version of us that did not know this version was coming.", "There is a difference between being alone and being lonely. I now know both.", "I wrote you a letter today. Then I deleted it. Then I wrote it again.", "I imagine the conversation where we are okay again. I have imagined it a thousand ways.", "I miss you on the good days too. Maybe especially on the good days.", "Jealousy is just love that has been told to stand outside.", "I miss the way you got quiet before you laughed. The prelude to your happiness.", "I do not want you to feel guilty. I only want you to know I still care.", "Some days I am fine. Some days fine is just a word I say out loud.", "I miss you the way a sentence misses its period. Incomplete. Held.", "I hope you are sleeping well. I hope someone is making sure of it.", "Fifty-two days. And still, the first person I want to tell good news to is you.", "If you ever come back, I will not ask where you were. I will only be glad you are here.", "The heart is patient in a way the mind finds embarrassing.", "I have learned to carry you quietly. Quiet is not the same as light.", "Some absences take up more room than presences ever did.", "I miss you in the language I do not let myself speak out loud.", "Jealousy is the smallest room in the house of love, and the loudest.", "I am waiting not for you, but for the answer of whether I should.", "There is a kind of hope that hurts more than giving up. I have that kind.", "I miss you in proportion to how much I once felt safe.", "Fifty-two days of learning that missing you is its own form of staying.", "I do not want to forget. I want to be allowed to remember without breaking.", "Some people leave footprints. You left a season, a weather, a sky.", "I keep your last messages like other people keep photographs.", "The quiet after you is not empty. It is full of the shape you left behind.", "I am jealous of every stranger who gets to hear your voice today.", "Missing you has taught me that love and grief share a postcode.", "I would rather miss you honestly than pretend I do not.", "Fifty-two days, and I still look for you in crowded rooms.", "I miss the way the world made sense when you were in it.", "Some doors stay open in the heart long after they close in life.", "I am not waiting for a return. I am waiting to find out what waiting means.", "Jealousy is love's shadow, and it grows longest at sunset.", "I miss you the way the sea misses a particular shore. Always returning.", "Fifty-two days have taught me that some silences are louder than any fight.", "I hope the future is kind to you. I hope it leaves a small door for me.", "Missing you is the quietest thing I have ever done, and the loudest.", "If this letter ever reaches you, let it say only this: I have not stopped."], "lastLetter": "I do not know how to begin this, so I will begin with the only thing that is true: I have not stopped thinking about you. Not for one of these fifty-two days. I have tried to write this letter a hundred times, and every time the words felt too small for the feeling, so I tore them up and started over.\n\nI am not writing this to make you feel guilty. I am not writing it to pressure you, or to rush you, or to make you feel that you owe me anything. You do not owe me a single thing. I am writing it because there are things inside me that are too heavy to carry silently anymore, and the only way I know how to set them down is to put them into words.\n\nI know I made mistakes. I know there were moments I should have been softer, quieter, more patient, more present. I know that some of my words landed where I never meant them to land. I cannot undo any of it. I would, if I could. All I can do is sit with what I did, understand it, and try to become someone who would not do it again.\n\nWhat I miss most is not the big things. I miss the ordinary. I miss the way a normal afternoon could feel safe. I miss the ease of telling you something without rehearsing it first. I miss the version of myself that existed around you, the one who did not have to try so hard to be okay.\n\nI do not know if you will ever read this. I do not know if you want to. But if you do, I want you to know this: I am not asking you to forget what happened. I am not asking you to pretend nothing changed. I am only wishing that someday, if your heart feels ready, we could talk again. Not to fix anything. Not to relive anything. Just to see if the door is still there, and if a little of its light still reaches both of us.\n\nUntil then, I will keep missing you quietly. I will keep hoping gently. I will keep becoming, slowly, the kind of person who would be worth coming back to.\n\nPlease come back, if your heart allows you to. And if it does not, please know that I understand, and that I will still wish you every soft and good thing this world can offer.\n\nAlways,\nSomeone who misses you."};</script>
+
+<canvas id="petalCanvas"></canvas>
+<div class="vignette"></div>
+<div class="grain"></div>
+
+<div id="loader">
+  <div class="beatheart"></div>
+  <p>loading a heart that still remembers</p>
+</div>
+
+<div id="opening">
+  <div class="oseq big" id="o1">21 October 2026<span style="color:#5e4242">...</span></div>
+  <div class="oseq big" id="o2"><em>3:30 PM.</em></div>
+  <div class="oseq mid" id="o3">That was the moment everything changed.</div>
+  <div class="oseq big" id="o4">52 days have passed<span style="color:#5e4242">...</span></div>
+  <div class="oseq mid" id="o5">I am still missing you.</div>
+  <button id="enterBtn" class="oseq">Enter My Broken World &#127801;</button>
+</div>
+
+<div id="app">
+  <div id="topbar">
+    <button class="iconbtn" id="menuBtn" aria-label="menu">&#9776;</button>
+    <div id="brand">52 Days Without You<small>one heart that still remembers</small></div>
+    <button class="iconbtn" id="favBtn" aria-label="favourites">&#10084;</button>
+  </div>
+
+  <nav id="drawer">
+    <div class="dtitle">A Broken World</div>
+    <a href="#counter"><span class="num">01</span>The Counter</a>
+    <a href="#cards"><span class="num">02</span>52 Unwritten Feelings</a>
+    <a href="#jealousy"><span class="num">03</span>The Jealousy Room</a>
+    <a href="#letters"><span class="num">04</span>52 Days of Letters</a>
+    <a href="#memories"><span class="num">05</span>Memories That Hurt</a>
+    <a href="#rainSection"><span class="num">06</span>Rainy Night</a>
+    <a href="#comeback"><span class="num">07</span>Please Come Back</a>
+    <a href="#quotes"><span class="num">08</span>Daily Quotes</a>
+    <a href="#diary"><span class="num">09</span>Private Diary</a>
+    <a href="#secret"><span class="num">10</span>Secret Letter</a>
+    <a href="#final"><span class="num">11</span>The Final Word</a>
+    <div class="dfoot">Made with silence &amp; longing.<br>Tap any section to wander.</div>
+  </nav>
+  <div id="scrim"></div>
+
+  <aside id="sheet">
+    <button class="sheet-close" id="sheetClose">&times;</button>
+    <h4>Your World</h4>
+    <div class="set-row">
+      <label>Reading size <span class="set-fsz-val" id="fszVal">17px</span></label>
+      <input type="range" class="rng" id="fszRange" min="14" max="23" value="17">
+    </div>
+    <div class="toggle"><span>Rain &amp; petals</span><div class="switch on" id="petalToggle"></div></div>
+    <div class="toggle"><span>Piano music</span><div class="switch" id="musicToggle"></div></div>
+    <div class="toggle"><span>Rain ambience</span><div class="switch" id="rainAmbToggle"></div></div>
+    <div class="toggle"><span>Deep black mode</span><div class="switch" id="deepToggle"></div></div>
+    <button class="danger" id="resetBtn">Erase everything I saved</button>
+  </aside>
+
+  <section id="counter">
+    <div class="sec-head fade-in">
+      <div class="sec-tag">01 &mdash; The Counting</div>
+      <h2 class="sec-title">52 Days <span class="accent">Without You</span></h2>
+      <div class="divider"></div>
+      <p class="sec-sub">Every second passes, but the emptiness stays.</p>
+    </div>
+    <div class="counter-grid fade-in">
+      <div class="ccell"><div class="cnum" id="cDays">0</div><div class="clabel">Days</div></div>
+      <div class="ccell"><div class="cnum" id="cHours">0</div><div class="clabel">Hours</div></div>
+      <div class="ccell"><div class="cnum" id="cMins">0</div><div class="clabel">Minutes</div></div>
+      <div class="ccell"><div class="cnum" id="cSecs">0</div><div class="clabel">Seconds</div></div>
+    </div>
+    <p class="counter-since fade-in">Since <b>21 October 2026</b>, <b>3:30 PM</b> &mdash; the moment everything changed.</p>
+    <div class="timeline-wrap fade-in">
+      <div class="timeline-track" id="timeline"></div>
+      <p class="tl-caption">Fifty-two days. Tap a day to read its feeling.</p>
+    </div>
+  </section>
+
+  <section id="cards">
+    <div class="sec-head fade-in">
+      <div class="sec-tag">02 &mdash; The Unwritten</div>
+      <h2 class="sec-title">My Heart &mdash; <span class="accent">52 Unwritten Feelings</span></h2>
+      <div class="divider"></div>
+      <p class="sec-sub">One feeling for every day I have spent missing you.</p>
+    </div>
+    <div class="card-grid fade-in" id="cardGrid"></div>
+  </section>
+
+  <section id="jealousy">
+    <div class="sec-head fade-in">
+      <div class="sec-tag">03 &mdash; The Burning</div>
+      <h2 class="sec-title">The Feeling That <span class="accent">Burns Inside Me</span></h2>
+      <div class="divider"></div>
+    </div>
+    <div class="jroom fade-in">
+      <div class="broken-heart">
+        <div class="h-left"></div><div class="h-right"></div><div class="crack"></div>
+      </div>
+      <div class="jpassage">
+        <p>There is a kind of pain that does not come from what you did, but from what I am afraid of. It is the picture my mind paints when I am not looking &mdash; <span class="jkey">someone else making you laugh</span>, the way I used to. Someone else hearing the small version of your voice you only use when you feel safe.</p>
+        <p>I know this jealousy is not fair. It is not yours to carry. You owe me nothing, and I have no right to the rooms you walk into. But the heart does not ask permission. It simply burns, quietly, in a corner I cannot reach.</p>
+        <p>I am not angry. I am not blaming you. I am only <span class="jkey">afraid of being forgotten</span> &mdash; afraid that the version of me you carry is getting smaller, replaced by kinder voices, softer hands, easier people. And I understand if that is what you need. I do. I just needed to say that the burning is real, and that it comes from love, not from ownership.</p>
+        <p>If you ever come back, I will not ask who held the space between. I will only be grateful that you found your way to my door again.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="letters">
+    <div class="sec-head fade-in">
+      <div class="sec-tag">04 &mdash; The Letters</div>
+      <h2 class="sec-title">52 Days <span class="accent">of Letters</span></h2>
+      <div class="divider"></div>
+      <p class="sec-sub">One letter for every day. Never sent. Always honest.</p>
+    </div>
+    <div class="letter-toolbar fade-in">
+      <button class="ltool" id="lToday">Today's letter</button>
+      <button class="ltool" id="lRand">Surprise me</button>
+      <button class="ltool" id="lFav">Only favourites</button>
+      <button class="ltool" id="lAll">Show all 52</button>
+    </div>
+    <div class="letter-grid fade-in" id="letterGrid"></div>
+  </section>
+
+  <section id="memories">
+    <div class="sec-head fade-in">
+      <div class="sec-tag">05 &mdash; The Memories</div>
+      <h2 class="sec-title">Memories That <span class="accent">Still Hurt</span></h2>
+      <div class="divider"></div>
+      <p class="sec-sub">The photographs I cannot put down. Add yours.</p>
+    </div>
+    <div class="mem-controls fade-in">
+      <button class="mem-add" id="memAddBtn">+ Add a memory</button>
+    </div>
+    <div class="mem-grid fade-in" id="memGrid"></div>
+  </section>
+
+  <section id="rainSection">
+    <div id="rainStage">
+      <canvas id="rainCanvas"></canvas>
+      <div class="rain-moon"></div>
+      <div class="rain-cloud" style="top:8%;left:-10%;width:260px;height:90px;"></div>
+      <div class="rain-cloud" style="top:22%;right:-12%;width:300px;height:80px;opacity:.7;"></div>
+      <div class="rain-cloud" style="top:5%;left:40%;width:220px;height:60px;opacity:.5;"></div>
+      <div class="rain-controls">
+        <button class="iconbtn" id="rainImm" title="Immersive mode">&#9673;</button>
+        <button class="iconbtn" id="rainAmbBtn" title="Rain sound">&#9827;</button>
+        <button class="iconbtn" id="rainPianoBtn" title="Piano">&#9834;</button>
+      </div>
+      <div class="rain-quote"><p id="rainQuote"></p></div>
+      <button class="rain-exit" id="rainExit">Back to the world</button>
+    </div>
+  </section>
+
+  <section id="comeback">
+    <div class="sec-head fade-in">
+      <div class="sec-tag">07 &mdash; The Plea</div>
+      <h2 class="sec-title">Please <span class="accent">Come Back</span></h2>
+      <div class="divider"></div>
+    </div>
+    <div class="comeback-passage" id="comebackPassage">
+      <p>I don't know how many times I have tried to explain what your absence feels like.</p>
+      <p>I try to stay busy. I try to smile. I try to act like nothing has changed.</p>
+      <p>But there is a difference between being okay and pretending to be okay.</p>
+      <p>I miss the person I used to talk to without thinking twice.</p>
+      <p>I miss the comfort of knowing that everything between us was fine.</p>
+      <p>I know I made mistakes. I know words cannot erase everything.</p>
+      <p>I am not asking you to forget what happened.</p>
+      <p>I am only wishing that someday, if you feel comfortable, we could talk again.</p>
+      <p>Please come back, if your heart allows you to.</p>
+    </div>
+    <button class="last-letter-btn" id="lastLetterBtn">Read One Last Letter &#127801;</button>
+  </section>
+
+  <section id="quotes">
+    <div class="sec-head fade-in">
+      <div class="sec-tag">08 &mdash; The Quiet Words</div>
+      <h2 class="sec-title">A Quote For <span class="accent">Today</span></h2>
+      <div class="divider"></div>
+      <p class="sec-sub">One hundred small truths. A new one each day.</p>
+    </div>
+    <div class="quote-box fade-in">
+      <p id="quoteText"></p>
+      <div id="quoteIdx"></div>
+      <div class="quote-actions">
+        <button class="rbtn" id="qPrev">&larr; Prev</button>
+        <button class="rbtn" id="qNext">Next &rarr;</button>
+        <button class="rbtn" id="qFav">&#10084; Favourite</button>
+        <button class="rbtn" id="qCopy">&#9998; Copy</button>
+        <button class="rbtn" id="qAll">Browse all 100</button>
+      </div>
+    </div>
+    <div class="quote-list fade-in" id="quoteList" style="display:none;"></div>
+  </section>
+
+  <section id="diary">
+    <div class="sec-head fade-in">
+      <div class="sec-tag">09 &mdash; The Private Pages</div>
+      <h2 class="sec-title">My <span class="accent">Private Diary</span></h2>
+      <div class="divider"></div>
+      <p class="sec-sub">Saved only on this device. Yours alone.</p>
+    </div>
+    <div class="diary-search fade-in">
+      <input type="text" id="diarySearch" placeholder="Search your pages...">
+      <button class="mem-add" id="diaryAddBtn">+ New entry</button>
+    </div>
+    <div class="diary-list" id="diaryList"></div>
+  </section>
+
+  <section id="secret">
+    <div class="sec-head fade-in">
+      <div class="sec-tag">10 &mdash; The Locked Drawer</div>
+      <h2 class="sec-title">The <span class="accent">Secret Letter</span></h2>
+      <div class="divider"></div>
+      <p class="sec-sub">Some words are too heavy for the open air. Enter the password.</p>
+    </div>
+    <div class="secret-locked fade-in" id="secretLocked">
+      <div class="lock-icon">&#128274;</div>
+      <p>A letter I could not send. A door only you can open.</p>
+      <input type="password" id="secretInput" placeholder="password" autocomplete="off">
+      <br>
+      <button id="secretUnlock">Unlock</button>
+      <div class="secret-err" id="secretErr"></div>
+    </div>
+    <div class="secret-reveal" id="secretReveal">
+      <button class="last-close" id="secretClose" style="position:absolute;top:14px;right:14px;width:36px;height:36px;font-size:18px;">&times;</button>
+      <h3>The Letter I Could Not Send</h3>
+      <div class="s-sub">Only for you</div>
+      <div class="s-body" id="secretBody"></div>
+      <div style="text-align:center;margin-top:18px;"><span class="secret-reset" id="secretReset">Lock again</span></div>
+    </div>
+  </section>
+
+  <section id="final">
+    <div class="sec-head fade-in">
+      <div class="sec-tag">11 &mdash; The Last Page</div>
+    </div>
+    <div class="final-heart fade-in">
+      <div class="fh-l"></div><div class="fh-r"></div>
+    </div>
+    <div class="final-passage fade-in">
+      <p>52 days ago, something between us changed.</p>
+      <p>And since that moment, I have been carrying words I never found the right way to say.</p>
+      <p>I miss you. I miss the little things. I miss the conversations. I miss the happiness.</p>
+      <p>I wish I could turn back time and handle everything differently.</p>
+      <p>I cannot promise that I will never make mistakes again, but I can promise that I am willing to learn.</p>
+      <p>I don't want to force you to return. I just hope that one day, if you wish, we can find a way to smile at each other again.</p>
+    </div>
+    <div class="final-stamp fade-in">
+      52 Days of Silence.<br>One Heart That Still Remembers.
+      <small>&mdash; Someone who misses you.</small>
+    </div>
+  </section>
+</div>
+
+<div id="reader">
+  <div class="reader-card">
+    <button class="reader-close" id="readerClose">&times;</button>
+    <div class="reader-meta"><span id="rDay">Day 1</span><span id="rCount">1 / 52</span></div>
+    <h3 class="reader-title" id="rTitle"></h3>
+    <div class="reader-date" id="rDate"></div>
+    <div class="reader-body" id="rBody"></div>
+    <div class="reader-actions">
+      <button class="rbtn" id="rPrev">&larr; Previous</button>
+      <button class="rbtn primary" id="rNext">Next &rarr;</button>
+      <button class="rbtn" id="rFav">&#10084; Favourite</button>
+      <button class="rbtn" id="rCopy">&#9998; Copy</button>
+      <button class="rbtn" id="rShare">&#9993; Share</button>
+    </div>
+  </div>
+</div>
+
+<div id="lastLetter">
+  <div class="last-card">
+    <button class="last-close" id="lastClose">&times;</button>
+    <div class="last-title">One Last Letter</div>
+    <div class="last-body" id="lastBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="memModal">
+  <div class="modal-card">
+    <h3 id="memModalTitle">A Memory</h3>
+    <div class="field"><label>Photograph</label><input type="file" id="memFile" accept="image/*"></div>
+    <div class="field"><label>Date</label><input type="date" id="memDate"></div>
+    <div class="field"><label>Description</label><textarea id="memDesc" placeholder="What does this moment still say to you?"></textarea></div>
+    <div class="modal-actions">
+      <button class="mbtn" id="memCancel">Cancel</button>
+      <button class="mbtn save" id="memSave">Keep it</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="diaryModal">
+  <div class="modal-card">
+    <h3 id="diaryModalTitle">A Page</h3>
+    <div class="field"><label>Date</label><input type="date" id="diaryDate"></div>
+    <div class="field"><label>Title</label><input type="text" id="diaryTitle" placeholder="A small heading"></div>
+    <div class="field"><label>What is on your mind</label><textarea id="diaryText" placeholder="Let it out. No one reads this but you."></textarea></div>
+    <div class="modal-actions">
+      <button class="mbtn" id="diaryCancel">Cancel</button>
+      <button class="mbtn save" id="diarySave">Save page</button>
+    </div>
+  </div>
+</div>
+
+<div id="favsPanel">
+  <div class="favs-head">
+    <h3>Favourites</h3>
+    <button class="iconbtn" id="favsClose">&times;</button>
+  </div>
+  <div class="favs-list" id="favsList"></div>
+</div>
+
+<div id="player">
+  <button class="pbtn" id="pPiano" title="Piano">&#9834;</button>
+  <button class="pbtn" id="pRain" title="Rain ambience">&#9827;</button>
+  <div class="vol-wrap">
+    <span style="font-size:11px;color:var(--text-faint)">&#128264;</span>
+    <input type="range" class="vol" id="pVol" min="0" max="100" value="40">
+  </div>
+  <span class="p-label" id="pLabel">silent</span>
+</div>
+
+<div id="toast"></div>
+
+<script>
+
+/* =========================================================
+   52 DAYS WITHOUT YOU - application logic
+   ========================================================= */
+
+// --- reference moment: 21 October 2026, 3:30 PM (device local time) ---
+const REFERENCE = new Date(2026, 9, 21, 15, 30, 0); // month is 0-indexed (9 = October)
+
+// --- CUSTOMIZABLE: change this password to your own ---
+const SECRET_PASSWORD = "cometome";
+
+const CARDS = window.__APP_DATA__.cards;
+const LETTERS = window.__APP_DATA__.letters;
+const QUOTES = window.__APP_DATA__.quotes;
+const LAST_LETTER = window.__APP_DATA__.lastLetter;
+
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v? JSON.parse(v): d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+
+let settings = LS.get('s52_settings', { fsz:17, petals:true, music:false, rain:false, deep:false });
+let favCards = LS.get('s52_favCards', []);
+let favLetters = LS.get('s52_favLetters', []);
+let favQuotes = LS.get('s52_favQuotes', []);
+let memories = LS.get('s52_memories', []);
+let diary = LS.get('s52_diary', []);
+let secretUnlocked = false;
+
+// --- Pre-filled diary entries (shown once, on first ever load) ---
+// These are his private pages, written across the 52 days. She can read them
+// when she opens the diary. After first load they live in localStorage and
+// can be edited or deleted like any other entry.
+const SEED_DIARY = [
+  {
+    id: 'seed1',
+    date: '2026-10-22',
+    title: 'The First Morning',
+    text: "I woke up today and for one second I forgot. Then I remembered, and the second was worse than the first.\n\nI made coffee. I drank it cold because I could not bring myself to care. The house is the same. The chair is the same. Nothing is broken. Only everything is broken.\n\nI do not know what to do with my hands. They keep reaching for the phone. I keep telling them no. They do not listen very well.\n\nIf you are reading this someday - I am sorry. For all of it. For the small things and the big things and the silence in between. I am sorry most of all for not knowing how to say it out loud when you were still here to hear it."
+  },
+  {
+    id: 'seed2',
+    date: '2026-11-09',
+    title: 'I Almost Called You',
+    text: "Tonight I almost called you.\n\nMy thumb stayed on your name for a long time. I could hear the phone ringing in my head before I even pressed it. I imagined you picking up. I imagined the silence. I imagined you not picking up. I imagined the voicemail - your voice, recorded back when we were okay, asking me to leave a message. That voicemail would have broken me.\n\nSo I did not call.\n\nInstead I am writing this. The page does not ask me to be strong. The page does not look at me with disappointment. The page just takes it.\n\nSomeone told me today that you smiled in a photograph. I did not see it. I did not need to. The idea of you smiling somewhere I am not - I cannot explain what that does to my chest. It is not anger. It is not even jealousy, not really. It is the fear of being replaced. The fear that the version of me you carry is getting smaller every day, and there is nothing I can do to stop it shrinking.\n\nI hope you are smiling. I really do. I just wish, sometimes, that I was the reason."
+  },
+  {
+    id: 'seed3',
+    date: '2026-12-10',
+    title: 'Still Here',
+    text: "Fifty days. Or fifty-one. I have stopped counting the way I used to. The number is not the point anymore. The point is that you are still not here, and I am still here, and the distance between those two facts is the whole weather of my life.\n\nI am quieter now. Not healed - I do not think healed is a word for this - but quieter. The screaming inside me has become a low hum. I can work. I can eat. I can almost laugh at things, if the things are small enough.\n\nBut there is a room in me that stays dark. I do not go in there often. When I do, I sit on the floor and I let myself miss you properly, without pretending, without rehearsing. That is what this page is. A sitting on the floor.\n\nIf you ever come back, I will not ask you to read all of this. I will not show you the drawer. I will just be glad. Quietly, completely glad. The way a window is glad when the rain finally stops.\n\nAnd if you do not come back - I want you to know that I survived it. Not fine. Not the same. But here. Still here. Still remembering you kindly."
+  }
+];
+if(!LS.get('s52_seeded', false) && !diary.length){
+  diary = SEED_DIARY.slice();
+  LS.set('s52_diary', diary);
+  LS.set('s52_seeded', true);
+}
+
+function haptic(ms){ if(navigator.vibrate){ try{ navigator.vibrate(ms); }catch(e){} } }
+
+let toastT;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(()=> t.classList.remove('show'), 2200);
+}
+
+function copyText(txt){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=> toast('Copied to your clipboard')).catch(()=> fallbackCopy(txt));
+  } else { fallbackCopy(txt); }
+}
+function fallbackCopy(txt){
+  const ta = document.createElement('textarea'); ta.value = txt;
+  ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast('Copied'); }catch(e){ toast('Could not copy'); }
+  document.body.removeChild(ta);
+}
+
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+function fmtDate(d){ return d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear(); }
+function letterDate(dayNum){ const d = new Date(REFERENCE); d.setDate(d.getDate() + (dayNum-1)); return fmtDate(d); }
+
+/* ---------- Loader ---------- */
+window.addEventListener('load', ()=>{
+  const loader = document.getElementById('loader');
+  loader.classList.add('beating');
+  setTimeout(()=> startOpening(), 1400);
+});
+
+/* ---------- Opening sequence ---------- */
+function startOpening(){
+  const loader = document.getElementById('loader');
+  loader.style.opacity = '0';
+  setTimeout(()=>{ loader.style.display='none'; }, 800);
+  const seq = ['o1','o2','o3','o4','o5','enterBtn'];
+  let i = 0;
+  const delays = [1800, 1700, 2600, 1900, 2400, 600];
+  function step(){
+    if(i >= seq.length) return;
+    const el = document.getElementById(seq[i]);
+    el.classList.add('show');
+    haptic(15);
+    i++;
+    setTimeout(step, delays[i-1] || 1500);
+  }
+  step();
+}
+
+document.getElementById('enterBtn').addEventListener('click', ()=>{
+  haptic(40);
+  const opening = document.getElementById('opening');
+  opening.style.opacity = '0'; opening.style.visibility = 'hidden';
+  document.getElementById('app').classList.add('live');
+  initAudio();
+  startPetalCanvas();
+  startCounter();
+  buildTimeline();
+  buildCards();
+  buildLetters();
+  renderMemories();
+  renderDiary();
+  setDailyQuote();
+  observeFadeIns();
+  initScrollSpy();
+  applySettings();
+  setTimeout(()=>{ document.getElementById('counter').scrollIntoView({behavior:'smooth'}); }, 300);
+});
+
+/* ---------- Counter ---------- */
+function startCounter(){
+  function tick(){
+    const now = new Date();
+    let diff = Math.max(0, now - REFERENCE);
+    const totalSec = Math.floor(diff/1000);
+    const days = Math.floor(totalSec/86400);
+    const hours = Math.floor((totalSec%86400)/3600);
+    const mins = Math.floor((totalSec%3600)/60);
+    const secs = totalSec%60;
+    document.getElementById('cDays').textContent = days;
+    document.getElementById('cHours').textContent = String(hours).padStart(2,'0');
+    document.getElementById('cMins').textContent = String(mins).padStart(2,'0');
+    document.getElementById('cSecs').textContent = String(secs).padStart(2,'0');
+  }
+  tick();
+  setInterval(tick, 1000);
+}
+
+/* ---------- Timeline ---------- */
+function buildTimeline(){
+  const track = document.getElementById('timeline');
+  const now = new Date();
+  const elapsedDays = Math.floor((now - REFERENCE)/86400);
+  const todayIdx = Math.min(52, Math.max(1, elapsedDays));
+  for(let i=1; i<=52; i++){
+    const d = document.createElement('div');
+    d.className = 'tl-day' + (i === todayIdx ? ' today' : '');
+    d.innerHTML = '<div class="d-num">'+i+'</div><div class="d-dot"></div>';
+    d.addEventListener('click', ()=> openCard(i-1));
+    track.appendChild(d);
+  }
+}
+
+/* ---------- Cards ---------- */
+function buildCards(){
+  const grid = document.getElementById('cardGrid');
+  CARDS.forEach((text, i)=>{
+    const day = i+1;
+    const card = document.createElement('div');
+    card.className = 'card';
+    const isFav = favCards.includes(day);
+    card.innerHTML =
+      '<div class="c-day">Day '+day+'</div>'+
+      '<div class="c-text">'+escapeHtml(text)+'</div>'+
+      '<div class="c-foot"><span class="c-heart">&#10084;</span>'+
+      '<button class="c-fav '+(isFav?'on':'')+'" data-day="'+day+'">'+(isFav?'\u2605':'\u2606')+'</button></div>';
+    grid.appendChild(card);
+  });
+  grid.querySelectorAll('.c-fav').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const day = +btn.dataset.day;
+      toggleFav(favCards, day, 's52_favCards');
+      const on = favCards.includes(day);
+      btn.classList.toggle('on', on);
+      btn.textContent = on ? '\u2605' : '\u2606';
+      haptic(20); toast(on? 'Kept in your heart' : 'Released');
+    });
+  });
+}
+function openCard(i){ openReader(i); }
+function escapeHtml(s){ return s.replace(/[&<>"]/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c])); }
+
+/* ---------- Letters ---------- */
+let letterFilter = 'all';
+function buildLetters(){
+  const grid = document.getElementById('letterGrid');
+  grid.innerHTML = '';
+  LETTERS.forEach((L, i)=>{
+    if(letterFilter === 'fav' && !favLetters.includes(i)) return;
+    const day = i+1;
+    const card = document.createElement('div');
+    card.className = 'lcard' + (favLetters.includes(i)?' faved':'');
+    card.innerHTML =
+      '<div class="l-favmark">&#10084;</div>'+
+      '<div class="l-num">Day '+day+'</div>'+
+      '<div class="l-title">'+escapeHtml(L[0])+'</div>'+
+      '<div class="l-date">'+letterDate(day)+'</div>';
+    card.addEventListener('click', ()=> openReader(i));
+    grid.appendChild(card);
+  });
+  if(!grid.children.length){
+    grid.innerHTML = '<div class="mem-empty" style="grid-column:1/-1;">No favourite letters yet. Tap the heart inside any letter to keep it here.</div>';
+  }
+}
+
+let currentLetter = 0;
+function openReader(i){
+  currentLetter = i;
+  renderReader();
+  document.getElementById('reader').classList.add('open');
+  haptic(30);
+}
+function renderReader(){
+  const L = LETTERS[currentLetter];
+  const day = currentLetter+1;
+  document.getElementById('rDay').textContent = 'Day '+day+' of 52';
+  document.getElementById('rCount').textContent = (currentLetter+1)+' / 52';
+  document.getElementById('rTitle').textContent = L[0];
+  document.getElementById('rDate').textContent = letterDate(day);
+  document.getElementById('rBody').textContent = L[1];
+  const favBtn = document.getElementById('rFav');
+  const on = favLetters.includes(currentLetter);
+  favBtn.classList.toggle('on', on);
+  favBtn.innerHTML = on ? '\u2605 Favourited' : '\u2661 Favourite';
+}
+document.getElementById('readerClose').addEventListener('click', ()=> document.getElementById('reader').classList.remove('open'));
+document.getElementById('rPrev').addEventListener('click', ()=>{ currentLetter = (currentLetter-1+52)%52; renderReader(); haptic(15); });
+document.getElementById('rNext').addEventListener('click', ()=>{ currentLetter = (currentLetter+1)%52; renderReader(); haptic(15); });
+document.getElementById('rFav').addEventListener('click', ()=>{
+  toggleFav(favLetters, currentLetter, 's52_favLetters');
+  renderReader(); haptic(20); toast(favLetters.includes(currentLetter)? 'Kept in your heart':'Released');
+});
+document.getElementById('rCopy').addEventListener('click', ()=>{
+  const L = LETTERS[currentLetter];
+  const day = currentLetter+1;
+  copyText('Day '+day+' - '+L[0]+' ('+letterDate(day)+')\n\n'+L[1]);
+});
+document.getElementById('rShare').addEventListener('click', ()=>{
+  const L = LETTERS[currentLetter];
+  const day = currentLetter+1;
+  const text = 'Day '+day+' - '+L[0]+'\n\n'+L[1];
+  if(navigator.share){ navigator.share({ title: L[0], text }).catch(()=>{}); }
+  else { copyText(text); }
+});
+document.getElementById('lToday').addEventListener('click', ()=>{
+  const elapsed = Math.floor((new Date()-REFERENCE)/86400);
+  const idx = Math.max(0, Math.min(51, elapsed-1));
+  openReader(idx);
+});
+document.getElementById('lRand').addEventListener('click', ()=> openReader(Math.floor(Math.random()*52)));
+document.getElementById('lFav').addEventListener('click', ()=>{
+  letterFilter = (letterFilter==='fav')?'all':'fav';
+  buildLetters();
+  toast(letterFilter==='fav'? 'Showing only favourites':'Showing all 52');
+});
+document.getElementById('lAll').addEventListener('click', ()=>{ letterFilter='all'; buildLetters(); toast('All 52 letters'); });
+
+function toggleFav(arr, val, key){
+  const i = arr.indexOf(val);
+  if(i>=0) arr.splice(i,1); else arr.push(val);
+  LS.set(key, arr);
+}
+
+/* ---------- Memories ---------- */
+let editingMemId = null;
+function renderMemories(){
+  const grid = document.getElementById('memGrid');
+  grid.innerHTML = '';
+  if(!memories.length){
+    grid.innerHTML = '<div class="mem-empty" style="grid-column:1/-1;">No memories yet. Add the first photograph that still hurts.</div>';
+    return;
+  }
+  memories.sort((a,b)=> (b.date||'').localeCompare(a.date||''));
+  memories.forEach(m=>{
+    const frame = document.createElement('div');
+    frame.className = 'mem-frame';
+    frame.innerHTML =
+      '<img src="'+(m.image||placeholderImg())+'" alt="memory">'+
+      '<div class="m-actions">'+
+        '<button class="m-mini" data-act="edit" data-id="'+m.id+'">\u270E</button>'+
+        '<button class="m-mini" data-act="del" data-id="'+m.id+'">\u2715</button>'+
+      '</div>'+
+      '<div class="m-date">'+escapeHtml(m.date||'undated')+'</div>'+
+      '<div class="m-desc">'+escapeHtml(m.desc||'')+'</div>';
+    grid.appendChild(frame);
+  });
+  grid.querySelectorAll('.m-mini').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const id = btn.dataset.id, act = btn.dataset.act;
+      if(act === 'del'){
+        if(confirm('Let this memory go?')){
+          memories = memories.filter(x=> x.id !== id);
+          LS.set('s52_memories', memories); renderMemories(); toast('Memory released');
+        }
+      } else { openMemModal(id); }
+    });
+  });
+}
+function placeholderImg(){
+  return 'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="150"><rect width="200" height="150" fill="#140404"/><text x="100" y="84" font-size="42" fill="#5c0011" text-anchor="middle" font-family="serif">\u2665</text></svg>');
+}
+document.getElementById('memAddBtn').addEventListener('click', ()=> openMemModal(null));
+function openMemModal(id){
+  editingMemId = id;
+  const m = id? memories.find(x=>x.id===id) : { date: new Date().toISOString().slice(0,10), desc:'' };
+  document.getElementById('memModalTitle').textContent = id? 'Edit Memory' : 'A Memory';
+  document.getElementById('memDate').value = m.date || '';
+  document.getElementById('memDesc').value = m.desc || '';
+  document.getElementById('memFile').value = '';
+  document.getElementById('memModal').classList.add('open');
+}
+document.getElementById('memCancel').addEventListener('click', ()=> document.getElementById('memModal').classList.remove('open'));
+document.getElementById('memSave').addEventListener('click', ()=>{
+  const date = document.getElementById('memDate').value;
+  const desc = document.getElementById('memDesc').value.trim();
+  const file = document.getElementById('memFile').files[0];
+  function finalize(image){
+    if(editingMemId){
+      const m = memories.find(x=>x.id===editingMemId);
+      m.date = date; m.desc = desc; if(image) m.image = image;
+    } else {
+      memories.push({ id: 'm'+Date.now(), date, desc, image: image || '' });
+    }
+    LS.set('s52_memories', memories);
+    document.getElementById('memModal').classList.remove('open');
+    renderMemories(); haptic(25); toast('Memory kept');
+  }
+  if(file){
+    const reader = new FileReader();
+    reader.onload = ()=> finalize(reader.result);
+    reader.readAsDataURL(file);
+  } else finalize(null);
+});
+
+/* ---------- Diary ---------- */
+let editingDiaryId = null;
+function renderDiary(){
+  const list = document.getElementById('diaryList');
+  const q = (document.getElementById('diarySearch').value || '').toLowerCase();
+  list.innerHTML = '';
+  const items = diary.filter(d => !q || (d.title||'').toLowerCase().includes(q) || (d.text||'').toLowerCase().includes(q));
+  items.sort((a,b)=> (b.date||'').localeCompare(a.date||''));
+  if(!items.length){
+    list.innerHTML = '<div class="mem-empty">'+(q?'No pages match.':'No pages yet. Open the first one.')+'</div>';
+    return;
+  }
+  items.forEach(d=>{
+    const e = document.createElement('div');
+    e.className = 'dentry';
+    e.innerHTML =
+      '<div class="d-tools"><button data-act="edit" data-id="'+d.id+'">\u270E</button><button data-act="del" data-id="'+d.id+'">\u2715</button></div>'+
+      '<div class="d-head"><span class="d-title">'+escapeHtml(d.title||'Untitled')+'</span><span class="d-date">'+escapeHtml(d.date||'')+'</span></div>'+
+      '<div class="d-text">'+escapeHtml(d.text||'')+'</div>';
+    list.appendChild(e);
+  });
+  list.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.dataset.id, act = btn.dataset.act;
+      if(act === 'del'){ if(confirm('Tear out this page?')){ diary = diary.filter(x=>x.id!==id); LS.set('s52_diary',diary); renderDiary(); toast('Page removed'); } }
+      else openDiaryModal(id);
+    });
+  });
+}
+document.getElementById('diarySearch').addEventListener('input', renderDiary);
+document.getElementById('diaryAddBtn').addEventListener('click', ()=> openDiaryModal(null));
+function openDiaryModal(id){
+  editingDiaryId = id;
+  const d = id? diary.find(x=>x.id===id) : { date: new Date().toISOString().slice(0,10), title:'', text:'' };
+  document.getElementById('diaryModalTitle').textContent = id? 'Edit Page' : 'A Page';
+  document.getElementById('diaryDate').value = d.date || '';
+  document.getElementById('diaryTitle').value = d.title || '';
+  document.getElementById('diaryText').value = d.text || '';
+  document.getElementById('diaryModal').classList.add('open');
+}
+document.getElementById('diaryCancel').addEventListener('click', ()=> document.getElementById('diaryModal').classList.remove('open'));
+document.getElementById('diarySave').addEventListener('click', ()=>{
+  const date = document.getElementById('diaryDate').value;
+  const title = document.getElementById('diaryTitle').value.trim();
+  const text = document.getElementById('diaryText').value.trim();
+  if(!text && !title){ toast('Write something first'); return; }
+  if(editingDiaryId){ const d = diary.find(x=>x.id===editingDiaryId); d.date=date; d.title=title; d.text=text; }
+  else diary.push({ id:'d'+Date.now(), date, title, text });
+  LS.set('s52_diary', diary);
+  document.getElementById('diaryModal').classList.remove('open');
+  renderDiary(); haptic(25); toast('Page saved');
+});
+
+/* ---------- Quotes ---------- */
+let currentQuote = 0;
+function dailyQuoteIndex(){
+  const start = new Date(REFERENCE); start.setHours(0,0,0,0);
+  const today = new Date(); today.setHours(0,0,0,0);
+  const dayIndex = Math.floor((today - start)/86400000);
+  return ((dayIndex % QUOTES.length) + QUOTES.length) % QUOTES.length;
+}
+function setDailyQuote(){
+  currentQuote = dailyQuoteIndex();
+  renderQuote();
+}
+function renderQuote(){
+  document.getElementById('quoteText').textContent = QUOTES[currentQuote];
+  document.getElementById('quoteIdx').textContent = (currentQuote+1)+' / '+QUOTES.length;
+  const on = favQuotes.includes(currentQuote);
+  const b = document.getElementById('qFav'); b.classList.toggle('on', on); b.innerHTML = on? '\u2605 Favourited' : '\u2661 Favourite';
+}
+document.getElementById('qPrev').addEventListener('click', ()=>{ currentQuote = (currentQuote-1+QUOTES.length)%QUOTES.length; renderQuote(); haptic(12); });
+document.getElementById('qNext').addEventListener('click', ()=>{ currentQuote = (currentQuote+1)%QUOTES.length; renderQuote(); haptic(12); });
+document.getElementById('qFav').addEventListener('click', ()=>{ toggleFav(favQuotes, currentQuote, 's52_favQuotes'); renderQuote(); toast(favQuotes.includes(currentQuote)?'Kept':'Released'); });
+document.getElementById('qCopy').addEventListener('click', ()=> copyText(QUOTES[currentQuote]));
+document.getElementById('qAll').addEventListener('click', ()=>{
+  const list = document.getElementById('quoteList');
+  const open = list.style.display !== 'none';
+  list.style.display = open? 'none':'grid';
+  if(!open){
+    list.innerHTML='';
+    QUOTES.forEach((q,i)=>{
+      const it = document.createElement('div'); it.className='qitem';
+      const on = favQuotes.includes(i);
+      it.innerHTML = '"'+escapeHtml(q)+'"<div class="q-tools"><button class="fav '+(on?'on':'')+'" data-i="'+i+'">'+(on?'\u2605':'\u2661')+'</button><button class="cp" data-q="'+i+'">\u2398</button></div>';
+      list.appendChild(it);
+    });
+    list.querySelectorAll('.fav').forEach(b=> b.addEventListener('click', ()=>{ const i=+b.dataset.i; toggleFav(favQuotes,i,'s52_favQuotes'); rebuildQuoteList(); renderQuote(); }));
+    list.querySelectorAll('.cp').forEach(b=> b.addEventListener('click', ()=> copyText(QUOTES[+b.dataset.q])));
+    document.getElementById('qAll').textContent = 'Hide list';
+  } else { document.getElementById('qAll').textContent = 'Browse all 100'; }
+});
+function rebuildQuoteList(){
+  const list = document.getElementById('quoteList');
+  if(list.style.display === 'none') return;
+  list.innerHTML='';
+  QUOTES.forEach((q,i)=>{
+    const it = document.createElement('div'); it.className='qitem';
+    const on = favQuotes.includes(i);
+    it.innerHTML = '"'+escapeHtml(q)+'"<div class="q-tools"><button class="fav '+(on?'on':'')+'" data-i="'+i+'">'+(on?'\u2605':'\u2661')+'</button><button class="cp" data-q="'+i+'">\u2398</button></div>';
+    list.appendChild(it);
+  });
+  list.querySelectorAll('.fav').forEach(b=> b.addEventListener('click', ()=>{ const i=+b.dataset.i; toggleFav(favQuotes,i,'s52_favQuotes'); rebuildQuoteList(); renderQuote(); }));
+  list.querySelectorAll('.cp').forEach(b=> b.addEventListener('click', ()=> copyText(QUOTES[+b.dataset.q])));
+}
+
+/* ---------- Last letter ---------- */
+document.getElementById('lastLetterBtn').addEventListener('click', ()=>{
+  document.getElementById('lastBody').textContent = LAST_LETTER;
+  document.getElementById('lastLetter').classList.add('open');
+  haptic(40);
+});
+document.getElementById('lastClose').addEventListener('click', ()=> document.getElementById('lastLetter').classList.remove('open'));
+
+/* ---------- Secret letter ---------- */
+const SECRET_LETTER_TEXT =
+"There are things I could only ever write in a locked drawer.\n\n"+
+"I was not always the person you deserved. I knew it then, somewhere under the noise, and I know it louder now. The version of me you met wanted to be enough for you, and kept failing in small, ordinary ways, and was too proud to say so.\n\n"+
+"If you are reading this, it means you remembered the word. That alone is enough to break me open a little.\n\n"+
+"I want you to know: I am not waiting for you to feel sorry for me. I am not collecting your guilt. I am only keeping a small candle lit, somewhere you cannot see, in case the dark ever gets too loud for you too.\n\n"+
+"You were the best thing I almost held correctly. I am sorry my hands shook.\n\n"+
+"Whenever you are ready - or never - I will still have been lucky. Because for a little while, the world had you in it, and so did I.\n\n"+
+"Yours, in the locked drawer of my chest.";
+
+document.getElementById('secretUnlock').addEventListener('click', tryUnlock);
+document.getElementById('secretInput').addEventListener('keydown', e=>{ if(e.key==='Enter') tryUnlock(); });
+function tryUnlock(){
+  const v = document.getElementById('secretInput').value;
+  if(v === SECRET_PASSWORD){
+    secretUnlocked = true;
+    document.getElementById('secretLocked').style.display = 'none';
+    const reveal = document.getElementById('secretReveal');
+    reveal.classList.add('show');
+    document.getElementById('secretBody').textContent = SECRET_LETTER_TEXT;
+    haptic([30,40,30]);
+    reveal.scrollIntoView({behavior:'smooth', block:'center'});
+  } else {
+    const err = document.getElementById('secretErr');
+    err.textContent = 'Not the right word. Try again, gently.';
+    haptic(60);
+    setTimeout(()=> err.textContent='', 2600);
+  }
+}
+document.getElementById('secretClose').addEventListener('click', ()=> document.getElementById('secretReveal').classList.remove('show'));
+document.getElementById('secretReset').addEventListener('click', ()=>{
+  secretUnlocked = false;
+  document.getElementById('secretReveal').classList.remove('show');
+  document.getElementById('secretLocked').style.display = 'block';
+  document.getElementById('secretInput').value = '';
+});
+
+/* ---------- Rainy night canvas ---------- */
+function initRain(){
+  const c = document.getElementById('rainCanvas');
+  if(!c) return;
+  const ctx = c.getContext('2d');
+  function resize(){ c.width = c.offsetWidth; c.height = c.offsetHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  let drops = [];
+  function makeDrops(){
+    drops = [];
+    const n = Math.max(60, Math.floor(c.width/8));
+    for(let i=0;i<n;i++){
+      drops.push({ x:Math.random()*c.width, y:Math.random()*c.height, len:10+Math.random()*18, sp:6+Math.random()*8, op:.2+Math.random()*.5 });
+    }
+  }
+  makeDrops();
+  function draw(){
+    if(!c.isConnected) return;
+    ctx.clearRect(0,0,c.width,c.height);
+    ctx.strokeStyle = 'rgba(180,190,210,0.5)';
+    ctx.lineWidth = 1;
+    drops.forEach(d=>{
+      ctx.globalAlpha = d.op;
+      ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x-1, d.y+d.len); ctx.stroke();
+      d.y += d.sp; d.x -= 0.6;
+      if(d.y > c.height){ d.y = -d.len; d.x = Math.random()*c.width; }
+    });
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(140,150,170,0.15)';
+    for(let i=0;i<6;i++){
+      const x = (Date.now()/30 + i*120) % c.width;
+      ctx.beginPath(); ctx.ellipse(x, c.height-10-i*4, 30, 6, 0, 0, Math.PI*2); ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+  const rq = document.getElementById('rainQuote');
+  const rqlist = [
+    "Some silences are louder than any fight.",
+    "The rain does not ask permission to fall. Neither does missing you.",
+    "I keep the window open in case the night carries you back.",
+    "Fifty-two nights of the same moon, and none of them you.",
+    "Even the weather remembers you."
+  ];
+  let ri = 0;
+  function cycle(){ rq.classList.remove('show'); setTimeout(()=>{ rq.textContent = rqlist[ri % rqlist.length]; rq.classList.add('show'); ri++; }, 900); }
+  cycle(); setInterval(cycle, 6000);
+}
+setTimeout(initRain, 800);
+document.getElementById('rainExit').addEventListener('click', ()=>{
+  document.getElementById('counter').scrollIntoView({behavior:'smooth'});
+});
+document.getElementById('rainImm').addEventListener('click', ()=>{
+  if(document.documentElement.requestFullscreen){ document.documentElement.requestFullscreen().catch(()=>{}); }
+  toast('Immersive mode on');
+});
+document.getElementById('rainAmbBtn').addEventListener('click', ()=>{ initAudio(); if(audioCtx && audioCtx.state==='suspended') audioCtx.resume(); toggleRainAmb(); });
+document.getElementById('rainPianoBtn').addEventListener('click', ()=>{ initAudio(); if(audioCtx && audioCtx.state==='suspended') audioCtx.resume(); toggleMusic(); });
+
+/* ---------- Petals / floating hearts canvas ---------- */
+let petalCtx, petals=[], petalRunning=false;
+function startPetalCanvas(){
+  const c = document.getElementById('petalCanvas');
+  petalCtx = c.getContext('2d');
+  function resize(){ c.width = innerWidth; c.height = innerHeight; }
+  resize(); window.addEventListener('resize', resize);
+  for(let i=0;i<28;i++) petals.push(makePetal(true));
+  petalRunning = settings.petals;
+  loopPetals();
+}
+function makePetal(initial){
+  const isHeart = Math.random() < 0.18;
+  return {
+    x: Math.random()*innerWidth,
+    y: initial? Math.random()*innerHeight : -20,
+    size: 6 + Math.random()*10,
+    sp: 0.4 + Math.random()*1.1,
+    sway: Math.random()*Math.PI*2,
+    swaySp: 0.01 + Math.random()*0.02,
+    rot: Math.random()*Math.PI*2,
+    rotSp: (Math.random()-0.5)*0.04,
+    op: 0.3 + Math.random()*0.5,
+    type: isHeart ? 'heart':'petal',
+    petalColor: Math.random()<0.5? '#5c0011':'#2a0000'
+  };
+}
+function loopPetals(){
+  const c = document.getElementById('petalCanvas');
+  if(!c || !petalCtx) return;
+  petalCtx.clearRect(0,0,c.width,c.height);
+  if(petalRunning){
+    petals.forEach(p=>{
+      p.y += p.sp; p.sway += p.swaySp; p.rot += p.rotSp;
+      p.x += Math.sin(p.sway)*0.6;
+      petalCtx.save(); petalCtx.translate(p.x, p.y); petalCtx.rotate(p.rot); petalCtx.globalAlpha = p.op;
+      if(p.type === 'heart'){
+        petalCtx.fillStyle = '#c41e3a';
+        petalCtx.shadowColor = '#ff2d2d'; petalCtx.shadowBlur = 8;
+        const s = p.size*0.7;
+        petalCtx.beginPath();
+        petalCtx.moveTo(0, s*0.3);
+        petalCtx.bezierCurveTo(-s, -s*0.5, -s*0.5, -s*1.1, 0, -s*0.4);
+        petalCtx.bezierCurveTo(s*0.5, -s*1.1, s, -s*0.5, 0, s*0.3);
+        petalCtx.fill();
+      } else {
+        petalCtx.fillStyle = p.petalColor;
+        petalCtx.beginPath();
+        petalCtx.ellipse(0,0, p.size*0.5, p.size, 0, 0, Math.PI*2);
+        petalCtx.fill();
+      }
+      petalCtx.restore();
+      if(p.y > c.height+20){ Object.assign(p, makePetal(false)); }
+    });
+  }
+  requestAnimationFrame(loopPetals);
+}
+
+/* ---------- Audio (Web Audio API, fully offline) ---------- */
+let audioCtx, masterGain, pianoTimer=null, rainSrc=null;
+function initAudio(){
+  if(audioCtx) return;
+  try{
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = 0.4;
+    masterGain.connect(audioCtx.destination);
+    setVolume(document.getElementById('pVol').value/100);
+  }catch(e){ console.warn('audio unavailable', e); }
+}
+function playPiano(){
+  if(!audioCtx) return;
+  stopPiano();
+  const base = [220.00, 261.63, 329.63, 440.00, 523.25, 329.63];
+  let i = 0;
+  pianoTimer = setInterval(()=>{
+    const f = base[i % base.length];
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    const t = audioCtx.currentTime;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.35, t+0.04);
+    g.gain.exponentialRampToValueAtTime(0.001, t+2.8);
+    const o2 = audioCtx.createOscillator(); const g2 = audioCtx.createGain();
+    o2.type='triangle'; o2.frequency.value = f*2;
+    g2.gain.setValueAtTime(0, t); g2.gain.linearRampToValueAtTime(0.08, t+0.05); g2.gain.exponentialRampToValueAtTime(0.001, t+2);
+    o.connect(g); g.connect(masterGain); o2.connect(g2); g2.connect(masterGain);
+    o.start(t); o.stop(t+2.9); o2.start(t); o2.stop(t+2.1);
+    i++;
+  }, 1900);
+}
+function stopPiano(){ if(pianoTimer){ clearInterval(pianoTimer); pianoTimer = null; } }
+function startRainAmb(){
+  if(!audioCtx) return;
+  stopRainAmb();
+  const bufSize = 2*audioCtx.sampleRate;
+  const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+  const data = buf.getChannelData(0);
+  for(let i=0;i<bufSize;i++){ data[i] = (Math.random()*2-1)*0.3; }
+  rainSrc = audioCtx.createBufferSource(); rainSrc.buffer = buf; rainSrc.loop = true;
+  const filter = audioCtx.createBiquadFilter(); filter.type='lowpass'; filter.frequency.value=1100;
+  const g = audioCtx.createGain(); g.gain.value = 0.6;
+  rainSrc.connect(filter); filter.connect(g); g.connect(masterGain);
+  rainSrc.start();
+}
+function stopRainAmb(){ if(rainSrc){ try{ rainSrc.stop(); }catch(e){} rainSrc = null; } }
+function setVolume(v){ if(masterGain) masterGain.gain.value = v; }
+function toggleMusic(){
+  settings.music = !settings.music; LS.set('s52_settings', settings);
+  if(settings.music){ initAudio(); if(audioCtx.state==='suspended') audioCtx.resume(); playPiano(); }
+  else stopPiano();
+  document.getElementById('pPiano').classList.toggle('on', settings.music);
+  document.getElementById('musicToggle').classList.toggle('on', settings.music);
+  document.getElementById('pLabel').textContent = statusLabel();
+}
+function toggleRainAmb(){
+  settings.rain = !settings.rain; LS.set('s52_settings', settings);
+  if(settings.rain){ initAudio(); if(audioCtx.state==='suspended') audioCtx.resume(); startRainAmb(); }
+  else stopRainAmb();
+  document.getElementById('pRain').classList.toggle('on', settings.rain);
+  document.getElementById('rainAmbToggle').classList.toggle('on', settings.rain);
+  document.getElementById('pLabel').textContent = statusLabel();
+}
+function statusLabel(){
+  const a = settings.music? 'piano':'', b = settings.rain? 'rain':'';
+  return (a+' '+b).trim() || 'silent';
+}
+document.getElementById('pPiano').addEventListener('click', ()=>{ initAudio(); if(audioCtx && audioCtx.state==='suspended') audioCtx.resume(); toggleMusic(); haptic(15); });
+document.getElementById('pRain').addEventListener('click', ()=>{ initAudio(); if(audioCtx && audioCtx.state==='suspended') audioCtx.resume(); toggleRainAmb(); haptic(15); });
+document.getElementById('pVol').addEventListener('input', e=> setVolume(e.target.value/100));
+
+/* ---------- Settings & drawer ---------- */
+function applySettings(){
+  document.documentElement.style.setProperty('--font-size', settings.fsz+'px');
+  document.getElementById('fszRange').value = settings.fsz;
+  document.getElementById('fszVal').textContent = settings.fsz+'px';
+  document.getElementById('petalToggle').classList.toggle('on', settings.petals);
+  document.getElementById('musicToggle').classList.toggle('on', settings.music);
+  document.getElementById('rainAmbToggle').classList.toggle('on', settings.rain);
+  document.getElementById('deepToggle').classList.toggle('on', settings.deep);
+  petalRunning = settings.petals;
+  if(settings.deep){ document.body.style.background = '#000'; }
+  else { document.body.style.background = ''; }
+  document.getElementById('pPiano').classList.toggle('on', settings.music);
+  document.getElementById('pRain').classList.toggle('on', settings.rain);
+  document.getElementById('pLabel').textContent = statusLabel();
+}
+document.getElementById('menuBtn').addEventListener('click', ()=>{ document.getElementById('drawer').classList.add('open'); document.getElementById('scrim').classList.add('show'); haptic(12); });
+document.getElementById('scrim').addEventListener('click', closeDrawer);
+function closeDrawer(){ document.getElementById('drawer').classList.remove('open'); document.getElementById('scrim').classList.remove('show'); }
+document.getElementById('favBtn').addEventListener('click', openFavs);
+
+(function(){
+  const foot = document.querySelector('#drawer .dfoot');
+  const sb = document.createElement('button'); sb.className='mbtn'; sb.style.cssText='margin-top:14px;width:100%;';
+  sb.textContent = 'Settings';
+  sb.addEventListener('click', ()=>{ document.getElementById('sheet').classList.add('open'); closeDrawer(); });
+  foot.appendChild(document.createElement('br')); foot.appendChild(sb);
+})();
+
+document.getElementById('sheetClose').addEventListener('click', ()=> document.getElementById('sheet').classList.remove('open'));
+document.getElementById('fszRange').addEventListener('input', e=>{
+  settings.fsz = +e.target.value;
+  document.getElementById('fszVal').textContent = settings.fsz+'px';
+  document.documentElement.style.setProperty('--font-size', settings.fsz+'px');
+  LS.set('s52_settings', settings);
+});
+function toggleSwitch(id){ document.getElementById(id).classList.toggle('on'); }
+document.getElementById('petalToggle').addEventListener('click', ()=>{ toggleSwitch('petalToggle'); settings.petals = document.getElementById('petalToggle').classList.contains('on'); petalRunning = settings.petals; LS.set('s52_settings', settings); });
+document.getElementById('musicToggle').addEventListener('click', ()=>{ initAudio(); if(audioCtx && audioCtx.state==='suspended') audioCtx.resume(); toggleMusic(); });
+document.getElementById('rainAmbToggle').addEventListener('click', ()=>{ initAudio(); if(audioCtx && audioCtx.state==='suspended') audioCtx.resume(); toggleRainAmb(); });
+document.getElementById('deepToggle').addEventListener('click', ()=>{ toggleSwitch('deepToggle'); settings.deep = document.getElementById('deepToggle').classList.contains('on'); applySettings(); LS.set('s52_settings', settings); });
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  if(confirm('This will erase your diary, memories, favourites and settings. Are you sure?')){
+    ['s52_settings','s52_favCards','s52_favLetters','s52_favQuotes','s52_memories','s52_diary','s52_seeded'].forEach(k=> LS.del(k));
+    location.reload();
+  }
+});
+
+/* ---------- Favourites panel ---------- */
+function openFavs(){
+  const list = document.getElementById('favsList');
+  list.innerHTML = '';
+  const all = [];
+  favCards.forEach(d=> all.push({ type:'Card - Day '+d, text: CARDS[d-1] }));
+  favLetters.forEach(i=> all.push({ type:'Letter - '+(i+1)+'. '+LETTERS[i][0], text: LETTERS[i][1] }));
+  favQuotes.forEach(i=> all.push({ type:'Quote '+(i+1), text: QUOTES[i] }));
+  if(!all.length){ list.innerHTML = '<div class="favs-empty">No favourites yet. Tap the star on anything that stays with you.</div>'; }
+  else {
+    all.forEach(item=>{
+      const d = document.createElement('div'); d.className='favs-item';
+      d.innerHTML = '<div style="font-size:11px;color:var(--crimson-bright);letter-spacing:.1em;margin-bottom:4px;text-transform:uppercase;">'+escapeHtml(item.type)+'</div>'+escapeHtml(item.text);
+      d.addEventListener('click', ()=> copyText(item.text));
+      list.appendChild(d);
+    });
+  }
+  document.getElementById('favsPanel').classList.add('open');
+}
+document.getElementById('favsClose').addEventListener('click', ()=> document.getElementById('favsPanel').classList.remove('open'));
+
+/* ---------- Scroll spy ---------- */
+function initScrollSpy(){
+  const links = document.querySelectorAll('#drawer a');
+  const sections = Array.from(links).map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const obs = new IntersectionObserver((entries)=>{
+    entries.forEach(en=>{
+      if(en.isIntersecting){
+        links.forEach(l=> l.classList.remove('active'));
+        const active = document.querySelector('#drawer a[href="#'+en.target.id+'"]');
+        if(active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  sections.forEach(s=> obs.observe(s));
+  links.forEach(l=> l.addEventListener('click', ()=> closeDrawer()));
+}
+
+/* ---------- Fade-in observer ---------- */
+function observeFadeIns(){
+  const els = document.querySelectorAll('.fade-in');
+  const obs = new IntersectionObserver((entries)=>{
+    entries.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('in'); obs.unobserve(en.target); } });
+  }, { rootMargin: '0px 0px -10% 0px' });
+  els.forEach(el=> obs.observe(el));
+  const cp = document.getElementById('comebackPassage');
+  const cobs = new IntersectionObserver((entries)=>{ entries.forEach(en=>{ if(en.isIntersecting){ cp.classList.add('in'); cobs.disconnect(); } }); }, { rootMargin:'0px 0px -20% 0px' });
+  cobs.observe(cp);
+}
+
+/* ---------- Keyboard nav ---------- */
+document.addEventListener('keydown', e=>{
+  if(document.getElementById('reader').classList.contains('open')){
+    if(e.key === 'ArrowLeft') document.getElementById('rPrev').click();
+    if(e.key === 'ArrowRight') document.getElementById('rNext').click();
+    if(e.key === 'Escape') document.getElementById('readerClose').click();
+  }
+  if(document.getElementById('lastLetter').classList.contains('open') && e.key === 'Escape'){
+    document.getElementById('lastClose').click();
+  }
+});
+
+/* ---------- Capacitor / Android WebView hooks ---------- */
+document.addEventListener('visibilitychange', ()=>{
+  if(audioCtx && document.visibilityState === 'visible' && audioCtx.state === 'suspended'){
+    audioCtx.resume().catch(()=>{});
+  }
+});
+document.body.style.overscrollBehavior = 'contain';
+
+</script>
+</body>
+</html>
